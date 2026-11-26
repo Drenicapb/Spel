@@ -38,6 +38,12 @@ Lär dig kosovoalbanska – fraser för vardagen, flashcards, quiz och uttal, me
 Android-app: **https://drenicapb.github.io/Spel/app/Shqip.apk** (visar sidan ovan; koden finns i `Privat`, gren `shqip`). Innehållet ligger i `shqip/data.js`.
 Ny version: `python3 shqip/bump.py 1.0.1 "Vad som är nytt"` och pusha – appen visar då *🆕 Ny version – Uppdatera*.
 
+## Jägarplugget
+
+Plugga till teoriprovet i jägarexamen – träning med förklaringar, repetition av det du missat och provprov med 70 frågor (60 rätt för godkänt): **https://drenicapb.github.io/Spel/jakt/**
+
+Frågorna ligger i `jakt/data.js` (en rad per fråga, rätt svar först). Ny version: `python3 jakt/bump.py 1.0.1 "Vad som är nytt"` och pusha – appen visar då *🆕 Ny version – Uppdatera*.
+
 ## Eltons Planet
 
 Gudasimulator – forma världen, sätt ut människor och djur och se riken växa, bygga slott och kriga: **https://drenicapb.github.io/Spel/eltonsplanet/**

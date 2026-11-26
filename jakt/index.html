@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F5E3B">
+<title>Jägarplugget</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+@font-face{font-family:Fredoka;src:url(../fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--g:#1F5E3B;--g2:#2E7D4F;--o:#F28C28;--y:#F6C445;--ink:#1E2A22;--mut:#66705f;--bg:#F3EFE2;--card:#fff;--line:#1E2A22;--ok:#2FA35A;--bad:#D9483B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font:500 17px/1.35 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 10% 6%,#dfe8c8 0 90px,transparent 91px),radial-gradient(circle at 94% 30%,#f6d9b4 0 70px,transparent 71px),radial-gradient(circle at 82% 94%,#d6e4cf 0 120px,transparent 121px),var(--bg);
+ background-attachment:fixed;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(180deg,#1F5E3B,#2E7D4F);color:#fff;border-radius:0 0 24px 24px;box-shadow:0 5px 0 #143d27}
+header h1{margin:0;font-size:22px;flex:1}header h1 b{color:var(--o)}
+.chip{background:#ffffff26;border-radius:20px;padding:5px 10px;font-weight:600;font-size:14px;white-space:nowrap}
+.menu-b{background:#ffffff26;border:0;color:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
+main{max-width:620px;margin:0 auto;padding:16px 14px}
+h2{margin:6px 2px 12px;font-size:23px}h3{margin:4px 0 8px;font-size:18px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 5px 0 var(--line)}
+.hero{background:linear-gradient(135deg,#F6C445,#F28C28)}
+.hero .big{font-size:30px;font-weight:700;line-height:1.1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:3px solid var(--line);border-radius:20px;padding:12px 10px 10px;color:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:0 5px 0 var(--line);min-height:118px;display:flex;flex-direction:column;transition:transform .08s,box-shadow .08s}
+.tile:active,.btn:active,.opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.tile .e{font-size:30px}.tile b{display:block;font-size:16px;line-height:1.15;margin-top:2px;text-shadow:0 2px 0 #0003}.tile small{opacity:.92;font-size:13px}
+.bar{height:9px;background:#0003;border-radius:6px;margin-top:auto;overflow:hidden;border:2px solid #0004}.bar i{display:block;height:100%;background:#fff}
+.btn{display:block;width:100%;border:3px solid var(--line);background:var(--g2);color:#fff;border-radius:16px;padding:13px 16px;font:700 18px Fredoka,ui-rounded,sans-serif;cursor:pointer;box-shadow:0 5px 0 var(--line);margin-top:10px;transition:transform .08s,box-shadow .08s}
+.btn.o{background:var(--o)}.btn.alt{background:#fff;color:var(--ink)}.btn:disabled{opacity:.5}
+.two{display:flex;gap:10px}.two .btn{flex:1}
+.back{background:none;border:0;font:700 17px Fredoka,sans-serif;color:var(--g2);padding:2px 0 10px;cursor:pointer}
+.note{font-size:13px;color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 14px;border-radius:16px;border:3px solid var(--line);background:#fff;font:600 17px Fredoka,sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.opt .k{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2px solid var(--line);text-align:center;line-height:22px;font-size:14px;margin-right:8px}
+.opt.sel{background:#FFE7C7}.opt.ok{background:var(--ok);color:#fff}.opt.bad{background:var(--bad);color:#fff}
+.q{font-size:20px;font-weight:700;line-height:1.25}
+.expl{margin-top:12px;padding:12px;border-radius:14px;background:#EAF3E4;border:2px dashed var(--g2);font-size:15px}
+.expl.w{background:#FBE7E4;border-color:var(--bad)}
+.qh{display:flex;justify-content:space-between;font-weight:600;font-size:14px;color:var(--mut);margin-bottom:6px;gap:8px}
+.pb{height:12px;border:3px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}.pb i{display:block;height:100%;background:linear-gradient(90deg,#F6C445,#F28C28)}
+.row{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:2px dashed #ddd6c2}.row:last-child{border:0}.row .x{flex:1}
+.pill{font-size:12px;border-radius:9px;padding:2px 8px;font-weight:700;color:#fff;background:var(--g2);white-space:nowrap}
+.pill.o{background:var(--o)}.pill.r{background:var(--bad)}
+.meter{position:relative;height:22px;border:3px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#D9483B,#F6C445 60%,#2FA35A)}
+.meter span{position:absolute;inset:0;text-align:center;font-weight:700;font-size:13px;line-height:16px}
+.meter .goal{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--line);left:85.7%}
+.qgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.qgrid button{aspect-ratio:1;border:2px solid var(--line);border-radius:8px;background:#fff;font:600 12px Fredoka,sans-serif;padding:0;cursor:pointer;color:var(--ink)}
+.qgrid .a{background:#CFE5D3}.qgrid .m{background:var(--y)}.qgrid .c{outline:3px solid var(--o);outline-offset:1px}
+.qgrid .ok{background:var(--ok);color:#fff}.qgrid .bad{background:var(--bad);color:#fff}
+.bm{background:none;border:2px solid var(--line);border-radius:12px;padding:4px 10px;font:600 14px Fredoka,sans-serif;cursor:pointer;color:var(--ink)}.bm.on{background:var(--y)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 4px;border-bottom:2px dashed #ddd6c2;text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut)}
+td b{color:var(--g)}
+details{border-bottom:2px dashed #ddd6c2;padding:8px 0}details:last-child{border:0}summary{font-weight:700;cursor:pointer;list-style:none}summary::before{content:"▸ ";color:var(--o)}details[open] summary::before{content:"▾ "}
+select{font:600 16px Fredoka,sans-serif;padding:11px;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink);width:100%;box-shadow:0 4px 0 var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:3px solid var(--line);border-radius:20px 20px 0 0}
+nav button{flex:1;border:0;background:none;padding:6px 0;border-radius:14px;font:600 12px Fredoka,sans-serif;color:var(--mut);cursor:pointer}
+nav button .i{display:block;font-size:22px}nav button.on{background:#DCEBD7;color:var(--g)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:12px 14px;border-radius:16px;font-size:14px;z-index:30;display:none}
+#upd{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:20;display:none;background:var(--g2);color:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 5px 0 var(--line);align-items:center;gap:10px;font-weight:600}
+#upd button{margin-left:auto;border:3px solid var(--line);background:var(--y);color:var(--ink);border-radius:12px;padding:8px 12px;font:700 15px Fredoka,sans-serif;cursor:pointer}
+#sheet{position:fixed;inset:0;z-index:25;background:#0008;display:none;align-items:flex-end}
+#sheet .in{background:var(--bg);width:100%;max-width:620px;margin:0 auto;border:3px solid var(--line);border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+.warn{font-size:12px;color:var(--mut);text-align:center;margin:16px 8px}
+.stat{display:flex;gap:10px}.stat>div{flex:1;text-align:center;background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 4px;box-shadow:0 4px 0 var(--line)}
+.stat b{display:block;font-size:24px}.stat small{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>Jägar<b>plugget</b></h1><div class="chip" id="fire"></div><button class="menu-b" id="mb" aria-label="Meny">☰</button></header>
+<div id="upd"><span id="updt"></span><button id="updb">Uppdatera</button></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="sheet"><div class="in" id="sin"></div></div>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+<script src="data.js"></script>
+<script>
+/* ============ VERSION & UPPDATERING ============
+   Ny version: python3 bump.py 1.0.1 "Vad som är nytt"  (ändrar VER här, CACHE i sw.js och version.json)
+   Appen kollar version.json vid start, när du kommer tillbaka och var 30:e minut. */
+const VER="1.0.0";
+const $=s=>document.querySelector(s),app=$("#app");
+const NATIVE=window.JaktApp||window.SQApp||null,IN_APP=!!NATIVE;
+const EXAM_N=70,PASS=60;
+const DAY=864e5,BOX=[0,1,3,7,16,35]; // dagar till nästa repetition per låda
+const COLORS={lag:"#2E7D4F",sak:"#E0702B",vap:"#4A5D7A",skott:"#B23A3A",dagg:"#8A5A2B",fagel:"#2A7FA6",etik:"#7A5BB5",vard:"#3E8E6A"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function hid(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+const ALL=Q.map(r=>({c:r[0],q:r[1],ok:r[2],wr:[r[3],r[4]],f:r[5],id:hid(r[1])}));
+const BYID=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const cat=id=>CATS.find(c=>c.id==id);
+
+/* ---------- sparad data ---------- */
+let P={s:{},ex:[],last:"",streak:0,days:{}};
+try{Object.assign(P,JSON.parse(localStorage.getItem("jakt1")||"{}"))}catch(e){}
+function save(){try{localStorage.setItem("jakt1",JSON.stringify(P))}catch(e){}}
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function touch(){const t=today();P.days[t]=(P.days[t]||0)+1;if(P.last!==t){const y=new Date(Date.now()-DAY-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);P.streak=P.last===y?P.streak+1:1;P.last=t}}
+function streakNow(){if(!P.last)return 0;const d=(new Date(today())-new Date(P.last))/DAY;return d<=1?P.streak:0}
+function record(it,right){
+ const s=P.s[it.id]||(P.s[it.id]={b:0,r:0,w:0,d:0});
+ if(right){s.r++;s.b=Math.min(5,s.b+1)}else{s.w++;s.b=0}
+ s.d=Date.now()+BOX[s.b]*DAY-(right?0:1);s.t=Date.now();touch()}
+const seen=it=>!!P.s[it.id];
+const mastered=it=>P.s[it.id]&&P.s[it.id].b>=3;
+const due=()=>ALL.filter(it=>{const s=P.s[it.id];return s&&s.w>0&&s.b<5&&s.d<=Date.now()});
+function catStats(c){const L=ALL.filter(x=>x.c==c);let r=0,w=0,m=0,sn=0;for(const x of L){const s=P.s[x.id];if(s){r+=s.r;w+=s.w;sn++;if(s.b>=3)m++}}return{n:L.length,seen:sn,m,acc:r+w?r/(r+w):null}}
+/* Uppskattad provberedskap: andel frågor du klarar, där osedda räknas som gissning (1/3) */
+function readiness(){let sum=0;for(const x of ALL){const s=P.s[x.id];if(!s){sum+=1/3;continue}
+ const acc=(s.r+1)/(s.r+s.w+2),lv=[.45,.6,.75,.85,.92,.96][s.b];sum+=(acc+lv)/2}return sum/ALL.length}
+function head(){$("#fire").textContent="🔥 "+streakNow()}
+let toastT;function toast(m,ms){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",ms||4000)}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const optsOf=it=>shuffle([it.ok,...it.wr]);
+
+/* ---------- konfetti ---------- */
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],raf=0;
+function fit(){cv.width=innerWidth;cv.height=innerHeight}addEventListener("resize",fit);fit();
+function confetti(n){const C=Object.values(COLORS);for(let i=0;i<(n||90);i++)parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*7+4,c:C[i%C.length],a:Math.random()*6,va:(Math.random()-.5)*.4,l:90+Math.random()*50});if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.a+=p.va;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.l/30);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()}raf=parts.length?requestAnimationFrame(tick):0}
+
+/* ---------- navigering ---------- */
+let S={tab:"home"};
+function nav(){const t=[["home","🏠","Hem"],["train","🎯","Träna"],["exam","📝","Prov"],["facts","📖","Fakta"],["stats","📊","Statistik"]];
+ $("#nav").innerHTML=t.map(x=>`<button class="${S.tab==x[0]?"on":""}" data-t="${x[0]}"><span class="i">${x[1]}</span>${x[2]}</button>`).join("");
+ $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(EX&&!EX.done&&b.dataset.t!="exam"){if(!confirm("Avbryta pågående prov?"))return;EX=null}S.tab=b.dataset.t;TR=null;render()})}
+
+/* ---------- HEM ---------- */
+function home(){
+ const r=readiness(),d=due().length,ns=ALL.filter(x=>!seen(x)).length,last=P.ex[P.ex.length-1];
+ app.innerHTML=`<div class="card hero"><div class="note" style="color:#3a2a10;font-weight:700">UPPSKATTAD PROVBEREDSKAP</div>
+ <div class="big">${Math.round(r*EXAM_N)} av ${EXAM_N} rätt</div>
+ <div style="margin:8px 0 4px" class="meter"><i style="width:${Math.round(r*100)}%"></i><div class="goal"></div><span>${Math.round(r*100)} %</span></div>
+ <div class="note" style="color:#3a2a10">Strecket visar gränsen: ${PASS} av ${EXAM_N}. ${r*EXAM_N>=PASS?"Du ligger över – gör ett provprov! 💪":"Fortsätt träna så flyttar du dig uppåt."}</div></div>
+ ${d?`<button class="btn o" id="rep">🔁 Repetera ${d} fråg${d==1?"a":"or"} du missat</button>`:""}
+ <div class="two"><button class="btn" id="q10">🎯 10 blandade</button><button class="btn alt" id="new">✨ ${ns} osedda</button></div>
+ <button class="btn alt" id="ex">📝 Gör ett riktigt provprov (${EXAM_N} frågor)</button>
+ ${last?`<div class="note" style="margin:10px 4px 0">Senaste provet: <b>${last.s}/${last.n}</b> ${last.s>=PASS?"✅ godkänt":"❌ inte godkänt"} · ${new Date(last.d).toLocaleDateString("sv-SE")}</div>`:""}
+ <h3 style="margin-top:18px">Ämnen</h3><div class="grid">`+CATS.map(c=>{const s=catStats(c.id);return `<button class="tile" data-c="${c.id}" style="background:${COLORS[c.id]}"><span class="e">${c.e}</span><b>${c.name}</b><small>${s.m}/${s.n} kan du säkert</small><div class="bar"><i style="width:${Math.round(100*s.m/s.n)}%"></i></div></button>`}).join("")+`</div>
+ <p class="warn">${ALL.length} frågor. Frågorna är AI-skrivna utifrån Naturvårdsverkets regler (läget 2026) – kontrollera alltid mot Jägarskolan/kursboken, eftersom regler ändras och de riktiga provfrågorna inte är offentliga.</p>`;
+ if(d)$("#rep").onclick=()=>startTrain("due");
+ $("#q10").onclick=()=>startTrain("mix");$("#new").onclick=()=>startTrain("new");$("#ex").onclick=()=>{S.tab="exam";render()};
+ app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>startTrain(b.dataset.c))}
+
+/* ---------- TRÄNA ---------- */
+let TR=null;
+function pick(mode){
+ let L;
+ if(mode=="due")L=shuffle(due());
+ else if(mode=="new")L=shuffle(ALL.filter(x=>!seen(x)));
+ else if(mode=="weak")L=ALL.filter(x=>P.s[x.id]&&P.s[x.id].w>0).sort((a,b)=>{const A=P.s[a.id],B=P.s[b.id];return (A.r/(A.r+A.w))-(B.r/(B.r+B.w))||A.b-B.b});
+ else if(mode=="mix"){const d=shuffle(due()),n=shuffle(ALL.filter(x=>!seen(x))),o=shuffle(ALL.filter(x=>seen(x)&&!d.includes(x)));L=[...d.slice(0,4),...n.slice(0,4),...o];L=[...new Set([...L,...shuffle(ALL)])]}
+ else {const c=ALL.filter(x=>x.c==mode);L=[...shuffle(c.filter(x=>!mastered(x))),...shuffle(c.filter(mastered))]}
+ return L.slice(0,10)}
+function startTrain(mode){const L=pick(mode);if(!L.length){toast(mode=="due"?"Inget att repetera just nu 👍":mode=="new"?"Du har sett alla frågor! 🎉":"Inga frågor här ännu.");return}
+ TR={mode,L:L.map(it=>({it,o:optsOf(it),a:null})),i:0,sc:0};S.tab="train";render()}
+function train(){
+ if(!TR){app.innerHTML=`<h2>🎯 Träna</h2>
+  <div class="card"><div class="note" style="margin-bottom:8px">Tio frågor åt gången med förklaring direkt. Frågor du svarar fel på kommer tillbaka allt glesare tills du kan dem (repetition med mellanrum).</div>
+  <select id="sel"><option value="mix">🔀 Blandat (rekommenderas)</option><option value="due">🔁 Repetera missade (${due().length})</option><option value="weak">🧱 Mina svagaste frågor</option><option value="new">✨ Osedda frågor</option>${CATS.map(c=>`<option value="${c.id}">${c.e} ${c.name}</option>`).join("")}</select>
+  <button class="btn" id="go">Starta</button></div>`;
+  $("#go").onclick=()=>startTrain($("#sel").value);return}
+ if(TR.i>=TR.L.length){const n=TR.L.length,sc=TR.sc;if(sc>=n*.8)confetti(140);
+  app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">${sc==n?"🏆":sc>=n*.8?"🦌":sc>=n*.5?"👍":"💪"}</div><h2>${sc} av ${n} rätt</h2><div>${sc==n?"Perfekt!":sc>=n*.8?"Riktigt bra!":sc>=n*.5?"Bra – de missade kommer tillbaka i repetitionen.":"Fortsätt öva, det sitter snart!"}</div></div>
+  ${TR.L.filter(x=>x.a!==x.it.ok).map(x=>`<div class="card"><div style="font-weight:700">${esc(x.it.q)}</div><div class="note" style="margin-top:4px">Rätt svar: <b style="color:var(--ok)">${esc(x.it.ok)}</b></div><div class="note">${esc(x.it.f)}</div></div>`).join("")}
+  <button class="btn" id="again">Tio till</button><button class="btn alt" id="hm">Till start</button>`;
+  $("#again").onclick=()=>startTrain(TR.mode=="due"&&!due().length?"mix":TR.mode);$("#hm").onclick=()=>{TR=null;S.tab="home";render()};return}
+ const x=TR.L[TR.i],it=x.it,c=cat(it.c);
+ app.innerHTML=`<div class="qh"><span>${c.e} ${c.name}</span><span>${TR.i+1}/${TR.L.length} · ✅ ${TR.sc}</span></div><div class="pb"><i style="width:${100*TR.i/TR.L.length}%"></i></div>
+ <div class="card"><div class="q">${esc(it.q)}</div></div>`+
+ x.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${"1X2"[j]}</span>${esc(o)}</button>`).join("")+`<div id="ex"></div>`;
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(x.a!==null)return;
+  x.a=x.o[+b.dataset.j];const ok=x.a===it.ok;if(ok)TR.sc++;else if(navigator.vibrate)navigator.vibrate(60);
+  record(it,ok);save();head();
+  app.querySelectorAll(".opt").forEach((y,j)=>{y.disabled=true;if(x.o[j]===it.ok)y.classList.add("ok");else if(y===b)y.classList.add("bad")});
+  $("#ex").innerHTML=`<div class="expl ${ok?"":"w"}"><b>${ok?"Rätt! ":"Fel. "}</b>${esc(it.f)}</div><button class="btn o" id="nx">${TR.i>=TR.L.length-1?"Se resultat":"Nästa →"}</button>`;
+  $("#nx").onclick=()=>{TR.i++;train();scrollTo(0,0)};$("#nx").scrollIntoView({block:"nearest",behavior:"smooth"})})}
+
+/* ---------- PROV ---------- */
+let EX=null;
+function buildExam(){ // fördela 70 frågor jämnt över ämnena, proportionellt mot antalet frågor
+ const by={};CATS.forEach(c=>by[c.id]=shuffle(ALL.filter(x=>x.c==c.id)));
+ const tot=ALL.length;let quota=CATS.map(c=>({c:c.id,n:Math.floor(EXAM_N*by[c.id].length/tot),rem:(EXAM_N*by[c.id].length/tot)%1}));
+ let left=EXAM_N-quota.reduce((a,b)=>a+b.n,0);quota.sort((a,b)=>b.rem-a.rem).forEach(q=>{if(left>0){q.n++;left--}});
+ return shuffle(quota.flatMap(q=>by[q.c].slice(0,q.n)))}
+function exam(){
+ if(!EX){app.innerHTML=`<h2>📝 Provprov</h2><div class="card">
+  <p style="margin-top:0">Som det riktiga teoriprovet: <b>${EXAM_N} frågor</b> från alla ämnen, och du behöver <b>minst ${PASS} rätt</b>.</p>
+  <ul class="note" style="font-size:15px;padding-left:20px;margin:0"><li>Inga svar visas förrän du lämnar in.</li><li>Bokmärk frågor du vill titta på igen 🔖 – det rekommenderar Naturvårdsverket även på riktiga provet.</li><li>Du varnas om du har obesvarade frågor.</li></ul>
+  <button class="btn o" id="st">Starta provet</button></div>
+  ${P.ex.length?`<div class="card"><h3>Tidigare prov</h3>${P.ex.slice(-8).reverse().map(e=>`<div class="row"><div class="x">${new Date(e.d).toLocaleDateString("sv-SE")} · ${Math.round(e.ms/60000)} min</div><span class="pill ${e.s>=PASS?"":"r"}">${e.s}/${e.n}</span></div>`).join("")}</div>`:""}`;
+  $("#st").onclick=()=>{EX={L:buildExam().map(it=>({it,o:optsOf(it),a:null,m:false})),i:0,t0:Date.now(),done:false};exam()};return}
+ if(EX.done)return examResult();
+ const x=EX.L[EX.i],it=x.it,ans=EX.L.filter(y=>y.a!==null).length;
+ app.innerHTML=`<div class="qh"><span>Fråga ${EX.i+1} av ${EXAM_N}</span><span>${ans} besvarade · ⏱ <span id="clk"></span></span></div><div class="pb"><i style="width:${100*ans/EXAM_N}%"></i></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="note">${cat(it.c).e} ${cat(it.c).name}</span><button class="bm ${x.m?"on":""}" id="bm">🔖 ${x.m?"Bokmärkt":"Bokmärk"}</button></div><div class="q">${esc(it.q)}</div></div>`+
+ x.o.map((o,j)=>`<button class="opt ${x.a===o?"sel":""}" data-j="${j}"><span class="k">${"1X2"[j]}</span>${esc(o)}</button>`).join("")+
+ `<div class="two"><button class="btn alt" id="pv" ${EX.i==0?"disabled":""}>← Förra</button><button class="btn" id="nx">${EX.i==EXAM_N-1?"Översikt":"Nästa →"}</button></div>
+ <div class="card" style="margin-top:14px"><div class="note">Översikt – grön = besvarad, gul = bokmärkt</div><div class="qgrid">${EX.L.map((y,k)=>`<button data-k="${k}" class="${y.m?"m":y.a!==null?"a":""} ${k==EX.i?"c":""}">${k+1}</button>`).join("")}</div>
+ <button class="btn o" id="sub">Lämna in provet</button></div>`;
+ clock();
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{x.a=x.o[+b.dataset.j];if(EX.i<EXAM_N-1)setTimeout(()=>{EX.i++;exam();scrollTo(0,0)},180);else exam()});
+ $("#bm").onclick=()=>{x.m=!x.m;exam()};
+ $("#pv").onclick=()=>{EX.i--;exam();scrollTo(0,0)};$("#nx").onclick=()=>{if(EX.i<EXAM_N-1){EX.i++;exam();scrollTo(0,0)}else $("#sub").scrollIntoView({behavior:"smooth"})};
+ app.querySelectorAll(".qgrid button").forEach(b=>b.onclick=()=>{EX.i=+b.dataset.k;exam();scrollTo(0,0)});
+ $("#sub").onclick=()=>{const un=EX.L.filter(y=>y.a===null).length,bm=EX.L.filter(y=>y.m).length;
+  if((un||bm)&&!confirm((un?`Du har ${un} obesvarade frågor. `:"")+(bm?`${bm} frågor är bokmärkta. `:"")+"Lämna in ändå?"))return;
+  EX.done=true;EX.ms=Date.now()-EX.t0;const s=EX.L.filter(y=>y.a===y.it.ok).length;EX.s=s;
+  EX.L.forEach(y=>record(y.it,y.a===y.it.ok));P.ex.push({d:Date.now(),s,n:EXAM_N,ms:EX.ms});save();head();if(s>=PASS)confetti(200);examResult();scrollTo(0,0)}}
+let clkT;function clock(){clearInterval(clkT);const f=()=>{const e=$("#clk");if(!e||!EX||EX.done){clearInterval(clkT);return}const s=Math.floor((Date.now()-EX.t0)/1000);e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};f();clkT=setInterval(f,1000)}
+function examResult(){
+ const ok=EX.s>=PASS,wrong=EX.L.filter(y=>y.a!==y.it.ok);
+ const per=CATS.map(c=>{const L=EX.L.filter(y=>y.it.c==c.id);return{c,n:L.length,r:L.filter(y=>y.a===y.it.ok).length}}).filter(p=>p.n);
+ app.innerHTML=`<div class="card" style="text-align:center;background:${ok?"#DDF0E0":"#FBE7E4"}"><div style="font-size:60px">${ok?"🎉":"📚"}</div><h2 style="margin-bottom:4px">${EX.s} av ${EXAM_N} rätt</h2><b>${ok?"Godkänt!":"Inte godkänt – "+(PASS-EX.s)+" rätt till behövdes"}</b><div class="note">Tid: ${Math.round(EX.ms/60000)} min</div></div>
+ <div class="card"><h3>Per ämne</h3>${per.map(p=>`<div class="row"><div class="x">${p.c.e} ${p.c.name}</div><span class="pill ${p.r/p.n>=.86?"":p.r/p.n>=.7?"o":"r"}">${p.r}/${p.n}</span></div>`).join("")}</div>
+ ${wrong.length?`<h3>Genomgång av fel (${wrong.length})</h3>`+wrong.map(y=>`<div class="card"><div style="font-weight:700">${esc(y.it.q)}</div><div class="note" style="margin-top:4px">Ditt svar: <b style="color:var(--bad)">${y.a===null?"(obesvarad)":esc(y.a)}</b></div><div class="note">Rätt: <b style="color:var(--ok)">${esc(y.it.ok)}</b></div><div class="note" style="margin-top:4px">${esc(y.it.f)}</div></div>`).join(""):""}
+ <div class="note" style="margin:4px">Felen ligger nu i din repetition.</div>
+ <button class="btn o" id="rp">🔁 Öva på felen nu</button><button class="btn alt" id="nw">Nytt prov</button>`;
+ $("#rp").onclick=()=>{const L=wrong.map(y=>y.it);EX=null;if(!L.length){startTrain("mix");return}TR={mode:"due",L:shuffle(L).slice(0,10).map(it=>({it,o:optsOf(it),a:null})),i:0,sc:0};S.tab="train";render()};
+ $("#nw").onclick=()=>{EX=null;exam()}}
+
+/* ---------- FAKTA ---------- */
+function facts(){
+ app.innerHTML=`<h2>📖 Fakta att kunna</h2>
+ <div class="card"><h3>🎯 Ammunitionsklasser (kula)</h3><table><tr><th>Klass</th><th>Krav</th><th>Exempel på vilt</th></tr>
+ <tr><td><b>1</b></td><td>≥ 9 g och E100 ≥ 2 700 J, eller ≥ 10 g och E100 ≥ 2 000 J. Blyfri: ≥ 7,7 g och E100 ≥ 2 000 J. Expanderande.</td><td>Allt vilt – krävs för älg, hjortar, vildsvin, björn, varg, mufflon</td></tr>
+ <tr><td><b>2</b></td><td>≥ 3,2 g och E100 ≥ 800 J. Expanderande.</td><td>Rådjur, lo, järv, bäver, säl m.fl.</td></tr>
+ <tr><td><b>3</b></td><td>≥ 2,5 g och E100 ≥ 200 J</td><td>Räv, grävling, hare, gäss</td></tr>
+ <tr><td><b>4</b></td><td>E0 ≥ 150 J, ingen minsta kulvikt</td><td>Mink, vildkanin, ripa, duvor m.fl.</td></tr></table>
+ <div class="note" style="margin-top:6px">E100 = anslagsenergi 100 m från mynningen. E0 = vid mynningen.</div></div>
+ <div class="card"><h3>🔫 Vapenregler i siffror</h3><table>
+ <tr><td>Hagelgevär halvautomat/pump</td><td>högst 3 patroner (2 + 1)</td></tr>
+ <tr><td>Kulgevär halvautomat</td><td>5 + 1 (2 + 1 för bl.a. björn, varg, lo, säl och fågel)</td></tr>
+ <tr><td>Minsta piplängd</td><td>kulgevär 45 cm · hagel 48 cm</td></tr>
+ <tr><td>Största hagel</td><td>4,1 mm (US 1)</td></tr>
+ <tr><td>Rådjur med hagel</td><td>bara kaliber 12, 16, 20</td></tr>
+ <tr><td>Blyhagel</td><td>förbjudet i och inom 100 m från våtmark</td></tr>
+ <tr><td>Bly → stål</td><td>gå ner ca 2 US-nummer (grövre hagel)</td></tr>
+ <tr><td>Hagel räckvidd</td><td>ca hageldiameter (mm) × 100 m</td></tr>
+ <tr><td>Kula räckvidd</td><td>upp till ca 5 km</td></tr></table></div>
+ <div class="card"><h3>⚖️ Viktiga regler</h3><table>
+ <tr><td>Jaktår</td><td>1 juli – 30 juni</td></tr>
+ <tr><td>Jaktkort</td><td>400 kr/jaktår, alltid med på jakt</td></tr>
+ <tr><td>Teoriprov</td><td>70 frågor, minst 60 rätt</td></tr>
+ <tr><td>Hundar</td><td>tillsyn 1 mars – 20 augusti</td></tr>
+ <tr><td>Älgjakt</td><td>1 h före soluppgång – 1 h efter solnedgång (sista timmen bara smyg/vak)</td></tr>
+ <tr><td>Spårhund</td><td>på plats inom 2 h (älg, hjort, vildsvin m.fl.)</td></tr>
+ <tr><td>Stora rovdjur påskjutna</td><td>anmäl till länsstyrelsen samma dag</td></tr>
+ <tr><td>Vapen i bil</td><td>ingen ammunition i patronläge eller magasin</td></tr>
+ <tr><td>Motorbåt</td><td>motorn av + minst 1 minut</td></tr></table></div>
+ <div class="card"><h3>🚗 Viltolycka – anmäl till 112 och märk ut platsen</h3><div>Björn, varg, järv, lo, älg, hjort (kron- och dov-), rådjur, utter, vildsvin, mufflonfår och örn.</div></div>
+ <div class="card"><h3>🦌 Hane · hona · unge</h3><table>
+ <tr><td>Älg</td><td>tjur · ko · kalv</td></tr><tr><td>Kronhjort</td><td>hjort · hind · kalv</td></tr><tr><td>Rådjur</td><td>bock · get · kid</td></tr><tr><td>Vildsvin</td><td>galt · sugga · kulting</td></tr><tr><td>Skogshöns</td><td>tupp · höna · kyckling</td></tr></table>
+ <div class="note" style="margin-top:6px">Brunst: älg sep–okt · rådjur jul–aug (fördröjd fosterutveckling) · kronhjort sep–okt · räv jan–feb</div></div>
+ <div class="card"><h3>🐕 Hundtyper</h3><table>
+ <tr><td>Drivande</td><td>drever, stövare – driver med skall</td></tr><tr><td>Ställande</td><td>jämthund, gråhund – håller kvar älgen</td></tr><tr><td>Stående</td><td>pointer, setter – pekar ut fågel</td></tr><tr><td>Apporterande</td><td>retriever, labrador</td></tr><tr><td>Grythund</td><td>tax, terrier</td></tr></table></div>
+ <div class="card"><h3>🩸 Skottecken</h3><table>
+ <tr><td>Ljust, skummigt blod</td><td>lungskott</td></tr><tr><td>Maginnehåll</td><td>vomskott – vänta, ta hund</td></tr><tr><td>Krökt rygg, långsam</td><td>buk-/vomskott</td></tr><tr><td>Faller tvärt</td><td>kan resa sig – var beredd</td></tr><tr><td>Hälta</td><td>benskott – eftersök</td></tr></table></div>
+ <p class="warn">Sammanställt från Naturvårdsverkets föreskrifter (NFS 2023:8), jaktförordningen och Polisen. Regler kan ändras – kontrollera mot aktuell kurslitteratur.</p>`}
+
+/* ---------- STATISTIK ---------- */
+function stats(){
+ const sn=ALL.filter(seen).length,ms=ALL.filter(mastered).length;let r=0,w=0;Object.values(P.s).forEach(s=>{r+=s.r;w+=s.w});
+ const days=Object.keys(P.days).sort().slice(-14);
+ app.innerHTML=`<h2>📊 Statistik</h2>
+ <div class="stat"><div><b>${sn}</b><small>av ${ALL.length} sedda</small></div><div><b>${ms}</b><small>kan du säkert</small></div><div><b>${r+w?Math.round(100*r/(r+w)):0}%</b><small>rätt totalt</small></div></div>
+ <div class="card" style="margin-top:14px"><h3>Per ämne</h3>${CATS.map(c=>{const s=catStats(c.id);return `<div class="row"><div class="x">${c.e} ${c.name}<div class="note">${s.seen}/${s.n} sedda · ${s.m} säkra</div></div><span class="pill ${s.acc===null?"o":s.acc>=.86?"":s.acc>=.7?"o":"r"}">${s.acc===null?"–":Math.round(100*s.acc)+" %"}</span></div>`}).join("")}
+ <div class="note" style="margin-top:6px">Grönt ≥ 86 % (samma nivå som 60 av 70 på provet).</div></div>
+ <div class="card"><h3>Provhistorik</h3>${P.ex.length?P.ex.slice().reverse().map(e=>`<div class="row"><div class="x">${new Date(e.d).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"})}</div><span class="pill ${e.s>=PASS?"":"r"}">${e.s}/${e.n}</span></div>`).join(""):'<div class="note">Inga prov än – gör ett under fliken Prov.</div>'}</div>
+ <div class="card"><h3>Svar senaste dagarna</h3>${days.length?`<div style="display:flex;align-items:flex-end;gap:4px;height:90px">${days.map(d=>{const m=Math.max(...days.map(k=>P.days[k]));return `<div style="flex:1;text-align:center"><div style="height:${Math.max(4,70*P.days[d]/m)}px;background:var(--g2);border-radius:5px 5px 0 0"></div><div class="note" style="font-size:10px">${d.slice(8)}</div></div>`}).join("")}</div>`:'<div class="note">Inget än.</div>'}<div class="note" style="margin-top:6px">🔥 ${streakNow()} dagar i rad</div></div>
+ <button class="btn alt" id="weak">🧱 Träna mina svagaste frågor</button>`;
+ $("#weak").onclick=()=>startTrain("weak")}
+
+/* ---------- meny ---------- */
+function menu(){
+ const sh=$("#sheet");$("#sin").innerHTML=`<h2 style="margin-top:0">☰ Meny</h2>
+ <div class="note">Version ${VER}${IN_APP&&NATIVE.version?" · Android-app "+NATIVE.version():""} · ${ALL.length} frågor</div>
+ <button class="btn" id="mu">🔄 Sök efter uppdatering</button>
+ <button class="btn alt" id="mr">🗑️ Nollställ framsteg</button><button class="btn alt" id="mc">Stäng</button>`;
+ sh.style.display="flex";
+ $("#mc").onclick=closeMenu;sh.onclick=e=>{if(e.target===sh)closeMenu()};
+ $("#mu").onclick=()=>{closeMenu();checkUpdate(true)};
+ $("#mr").onclick=()=>{if(confirm("Nollställa all statistik och alla prov?")){P={s:{},ex:[],last:"",streak:0,days:{}};save();closeMenu();render()}}}
+function closeMenu(){$("#sheet").style.display="none"}
+$("#mb").onclick=menu;
+
+/* ---------- uppdatering ---------- */
+async function checkUpdate(manual){
+ try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();
+  const apkNew=IN_APP&&NATIVE.apkCode&&j.apk&&j.apk.code>NATIVE.apkCode();
+  if(j.version&&j.version!==VER){$("#updt").textContent="🆕 Ny version "+j.version+(j.notes?" – "+j.notes:"");$("#updb").textContent="Uppdatera";$("#updb").onclick=doUpdate;$("#upd").style.display="flex"}
+  else if(apkNew){$("#updt").textContent="🆕 Ny appversion finns";$("#updb").textContent="Hämta";$("#updb").onclick=()=>{location.href=j.apk.url};$("#upd").style.display="flex"}
+  else if(manual)toast("Du har senaste versionen ✅ ("+VER+")",3000)}
+ catch(e){if(manual)toast("Kunde inte söka just nu – är du online?",3500)}}
+async function doUpdate(){
+ try{if("serviceWorker"in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}
+  if(window.caches){const ks=await caches.keys();for(const k of ks)if(k.startsWith("jakt-"))await caches.delete(k)}}catch(e){}
+ location.replace(location.pathname+"?u="+Date.now())}
+addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+setInterval(checkUpdate,30*60*1000);
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- bakåt (Android) ---------- */
+window.appBack=window.sqBack=()=>{if($("#sheet").style.display=="flex"){closeMenu();return true}
+ if(S.tab=="exam"&&EX&&!EX.done){if(confirm("Avbryta provet?")){EX=null;render()}return true}
+ if(S.tab=="train"&&TR){TR=null;render();return true}
+ if(S.tab!="home"){S.tab="home";EX=EX&&EX.done?null:EX;render();return true}return false};
+
+/* ---------- start ---------- */
+function render(){nav();head();({home,train,exam,facts,stats})[S.tab]();scrollTo(0,0)}
+render();checkUpdate();
+</script>
+</body>
+</html>
