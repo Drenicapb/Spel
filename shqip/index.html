@@ -110,7 +110,16 @@ const pct=c=>Math.round(100*c.items.filter((_,i)=>P.known[key(c,i)]>=2).length/c
 let toastT;function toast(m,ms){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",ms||5000)}
 
 /* ---------- uppläsning ---------- */
+/* Appens egen röst: färdiginlästa mp3-filer (audio/index.json). Saknas filen används telefonens text-till-tal. */
+let AUD=null,audP=null,curA=null;
+function audioIdx(){if(!audP)audP=fetch("audio/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>AUD=j.files||{}).catch(()=>{AUD=null;audP=null});return audP}
+audioIdx();
 function say(txt){
+ const raw=String(txt),f=AUD&&AUD[raw];
+ if(!f){if(!AUD)audioIdx();return sayTTS(raw)}
+ try{if(curA)curA.pause();try{SQ&&SQ.stopSpeak&&SQ.stopSpeak();window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  curA=new Audio("audio/"+f);curA.play().catch(()=>sayTTS(raw))}catch(e){sayTTS(raw)}}
+function sayTTS(txt){
  const text=String(txt).replace("…","");
  if(IN_APP&&SQ.speak){let r="";try{r=SQ.speak(text)}catch(e){}
   if(r==="nolang"&&!say.warned){say.warned=true;toast("Albansk röst saknas. Installera: Inställningar → Allmän hantering → Text-till-tal → Google → Röstdata → Albanska. Tills vidare används närmaste röst.",9000)}
