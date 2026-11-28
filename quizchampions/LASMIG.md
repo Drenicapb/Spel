@@ -55,7 +55,8 @@ Färdiga quiz: *Kartquiz*, *Gissa personen*, *Närmast vinner*, *Flaggquiz*, *So
 
 ## Albansk musik
 - Temat **🇽🇰 Muzikë shqip** har 145 låtar på albanska av bland andra Mozzik, Noizy, Dhurata Dora, Butrint Imeri, Yll Limani, Elvana Gjata, Era Istrefi, Dafina Zeqiri, Ardian Bujupi, Kida, Ledri Vula, Tayna och Unikkatil, plus faktafrågor om artisterna. Felsvaren väljs bland andra albanska låtar och artister, så frågorna blir inte för lätta.
-- Samma låtar finns också i temat **🇦🇱 Albansk musik** och i de vanliga musikfrågorna.
+- Samma låtar finns också i temat **🇦🇱 Albansk musik**.
+- När du skapar ett eget quiz finns kategorin **🇽🇰 Albansk musik**: albanska låtar via Spotify blandat med faktafrågor (artisternas riktiga namn, var de kommer ifrån, vad låttitlarna betyder på svenska, Eurovision med mera). Välj den om du vill ha med albansk musik – annars är de vanliga musikfrågorna (🎧 Musikfrågor) utan albanska låtar.
 - Saknas en låt (till exempel av Ilir Shaqiri)? Lägg till den under *Mina quiz & låtar → + Lägg till låt* med Spotify-länken (Dela → Kopiera länk).
 
 ## Topplistan, pallen och statistik

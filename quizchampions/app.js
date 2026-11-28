@@ -68,6 +68,7 @@ function fmtVal(q, v) {
   const s = q.fmt === 'year' ? String(Math.round(v)) : Number(v).toLocaleString('sv-SE', { maximumFractionDigits: (String(q.step).split('.')[1] || '').length });
   return q.unit ? `${s} ${q.unit}` : s;
 }
+const MUSIC_CATS = new Set(['spotify', 'shqip']); // kategorier som behöver Spotify
 const SPECIAL = new Set(['slider', 'map', 'order']); // frågor utan ett enda rätt alternativ
 const CHOICE = new Set(['mc', 'tf', 'music', 'clue', 'flag']); // frågor med svarsalternativ
 const answerText = q => q.type === 'slider' ? fmtVal(q, q.ans) : q.type === 'map' ? q.place : q.type === 'order' ? q.ans.map(i => q.opts[i]).join(' → ') : q.opts[q.correct];
@@ -435,14 +436,25 @@ function musicQuestion(s, age, all) {
 function buildQuiz(o) {
   if (o.theme) return buildThemeQuiz(o.theme, o.count);
   const used = new Set(store.get('used', []));
-  const cats = (o.cats && o.cats.length) ? o.cats : Object.keys(CATS).filter(c => c !== 'spotify');
+  const cats = (o.cats && o.cats.length) ? o.cats : Object.keys(CATS).filter(c => !MUSIC_CATS.has(c));
   const ageOk = q => o.age === 'f' || String(q.a).includes(o.age);
   const diffOk = q => o.diff === 'easy' ? q.d === 1 : o.diff === 'hard' ? q.d >= 2 : true;
   const pools = {};
   for (const c of cats) {
+    if (c === 'shqip') {
+      // Albansk musik: albanska låtar via Spotify + faktafrågor om albansk musik, blandat
+      const all = songPool().filter(s => s.g === 'sq');
+      const songs = shuffle(all.filter(s => ageOk({ a: s.a || '0123' }))).sort((a, b) => used.has('sp:' + a.id) - used.has('sp:' + b.id)).slice(0, 40);
+      const sq = songs.map(s => musicQuestion(s, o.age, all)).filter(Boolean).map(q => ({ ...q, cat: 'shqip' }));
+      const facts = orderPool(BANK.filter(q => q.c === 'shqip' && ageOk(q) && diffOk(q)), used, o.age === 'f');
+      const out = []; while (sq.length || facts.length) { if (sq.length) out.push(sq.shift()); if (facts.length) out.push(facts.shift()); }
+      pools.shqip = out;
+      continue;
+    }
     if (c === 'spotify') {
       // Viktad slumpordning: kända låtar (och egna/handplockade) kommer oftare, oanvända före redan spelade
-      const all = songPool();
+      // (albanska låtar har en egen kategori)
+      const all = songPool().filter(s => s.g !== 'sq');
       const w = s => s.p == null ? 1 : ((s.p + 5) / 105) ** 2 + 0.01;
       const songs = all.filter(s => ageOk({ a: s.a || '0123' }))
         .map(s => ({ s, k: -Math.log(Math.random() || 1e-9) / w(s) + (used.has('sp:' + s.id) ? 1e6 : 0) }))
@@ -513,7 +525,7 @@ function themePool(id) {
   return raw.map(([sid, t, ar, y, yok, alb], i) => ({ id: sid, t, ar, y, yok: !!yok, alb, rank: i, g: sqIds.has(sid) ? 'sq' : undefined })).filter(x => !bl.has(x.id));
 }
 function themeCount(id) {
-  const songs = themePool(id).length, facts = BANK.filter(q => q.tema === id).length;
+  const songs = themePool(id).length, facts = BANK.filter(q => q.tema === id || (id === 'albansk' && q.tema === 'shqip')).length;
   return { songs, facts, total: songs + facts };
 }
 function buildThemeQuiz(id, count = THEME_COUNT) {
@@ -554,7 +566,7 @@ function buildThemeQuiz(id, count = THEME_COUNT) {
   // Ordning: oanvända först; bland dem kommer kändare låtar (lägre rank) oftare
   const order = list => list.map(x => ({ x, k: (x.fresh ? 0 : 1e6) - Math.log(Math.random() || 1e-9) * (1 + (x.rank || 0) / 40) })).sort((a, b) => a.k - b.k).map(z => z.x);
   const songC = order(songs.map(s => ({ s, rank: s.rank, fresh: !['artist', 'title', 'year', 'album'].every(v => used.has(`sp:${s.id}:${v}`)) })));
-  const facts = BANK.filter(q => q.tema === id);
+  const facts = BANK.filter(q => q.tema === id || (id === 'albansk' && q.tema === 'shqip'));
   const factC = order(facts.map(q => ({ q, rank: 0, fresh: !used.has(hash(QK_KEY(q))) })));
   const nFact = Math.min(factC.length, songC.length ? Math.round(count * 0.4) : count);
   const picked = [...factC.slice(0, nFact).map(x => bankToRuntime(x.q, o))];
@@ -574,10 +586,11 @@ function ensureThemeSongs() {
   return new Promise(res => { const sc = document.createElement('script'); sc.src = 'tema-songs.js'; sc.onload = sc.onerror = () => res(); document.body.appendChild(sc); });
 }
 function countMatching(o) {
-  const cats = (o.cats && o.cats.length) ? o.cats : Object.keys(CATS).filter(c => c !== 'spotify');
+  const cats = (o.cats && o.cats.length) ? o.cats : Object.keys(CATS).filter(c => !MUSIC_CATS.has(c));
   const ageOk = a => o.age === 'f' || String(a).includes(o.age);
   let n = BANK.filter(q => cats.includes(q.c) && ageOk(q.a) && (o.diff === 'easy' ? q.d === 1 : o.diff === 'hard' ? q.d >= 2 : true)).length;
-  if (cats.includes('spotify')) n += songPool().filter(s => ageOk(s.a || '0123')).length;
+  if (cats.includes('spotify')) n += songPool().filter(s => s.g !== 'sq' && ageOk(s.a || '0123')).length;
+  if (cats.includes('shqip')) n += songPool().filter(s => s.g === 'sq' && ageOk(s.a || '0123')).length;
   return n;
 }
 function customToRuntime(cq) {
@@ -598,14 +611,14 @@ const PRESETS = [
   { id: 'mellan', e: '🎒', n: 'Mellanstadiequiz', d: 'För 10–12 år, alla kategorier.', o: { age: '1', cats: [...Object.keys(CATS)], count: 12, diff: 'mix', time: 'auto' } },
   { id: 'musik', e: '🎧', n: 'Musikquiz', d: 'Gissa låt, artist och årtionde via Spotify, plus musikfakta.', o: { age: 'f', cats: ['spotify', 'musik'], count: 12, diff: 'mix', time: 'auto', title: '🎧 Musikquiz', musicShare: 0.7 } },
   { id: 'sverige', e: '🇸🇪', n: 'Sverigequiz', d: 'Allt om Sverige: kungar, landskap, böcker och traditioner.', o: { age: 'f', cats: ['sverige'], count: 12, diff: 'mix', time: 'auto', title: '🇸🇪 Sverigequiz' } },
-  { id: 'geni', e: '🧠', n: 'Geniquiz för vuxna', d: 'Svåra frågor för vuxna i alla kategorier.', o: { age: '3', cats: Object.keys(CATS).filter(c => c !== 'spotify'), count: 15, diff: 'hard', time: 'auto', title: '🧠 Geniquiz' } },
+  { id: 'geni', e: '🧠', n: 'Geniquiz för vuxna', d: 'Svåra frågor för vuxna i alla kategorier.', o: { age: '3', cats: Object.keys(CATS).filter(c => !MUSIC_CATS.has(c)), count: 15, diff: 'hard', time: 'auto', title: '🧠 Geniquiz' } },
   { id: 'karta', e: '📍', n: 'Kartquiz', d: 'Sätt ut nålen på kartan – städer, länder och platser i Sverige, Europa och världen.', o: { age: 'f', cats: ['karta'], count: 10, diff: 'mix', time: 'auto', title: '📍 Kartquiz' } },
   { id: 'ledtradar', e: '🕵️', n: 'Gissa personen', d: 'Personer, länder, djur och figurer – ledtrådarna kommer en i taget. Ju tidigare du svarar, desto mer poäng.', o: { age: 'f', cats: ['ledtrad'], count: 10, diff: 'mix', time: 'auto', title: '🕵️ Gissa personen' } },
   { id: 'narmast', e: '🎯', n: 'Närmast vinner', d: 'Gissa årtal, höjder och antal med reglaget – närmast rätt får mest poäng.', o: { age: 'f', cats: ['narmast'], count: 10, diff: 'mix', time: 'auto', title: '🎯 Närmast vinner' } },
   { id: 'flaggor', e: '🏳️', n: 'Flaggquiz', d: 'Vilket land har flaggan? Bilden börjar suddig och blir skarpare – svara tidigt för mest poäng.', o: { age: 'f', cats: ['flagga'], count: 12, diff: 'mix', time: 'auto', title: '🏳️ Flaggquiz' } },
   { id: 'sortera', e: '🔢', n: 'Sortera rätt', d: 'Tryck i rätt ordning: minst till störst, äldst till nyast, norr till söder …', o: { age: 'f', cats: ['ordning'], count: 10, diff: 'mix', time: 'auto', title: '🔢 Sortera rätt' } },
   { id: 'mix', e: '🎪', n: 'Kahoot-mix', d: 'Alla frågetyper blandat: karta, ledtrådar, närmast rätt, flaggor, sortera, musik och vanliga frågor.', o: { age: 'f', cats: ['karta', 'ledtrad', 'narmast', 'flagga', 'ordning', 'spotify', 'geo', 'film', 'sport', 'hist'], count: 18, diff: 'mix', time: 'auto', title: '🎪 Kahoot-mix' } },
-  { id: 'snabb', e: '⚡', n: 'Blixtquiz', d: '10 frågor, 10 sekunder per fråga. Snabbast vinner!', o: { age: 'f', cats: Object.keys(CATS).filter(c => c !== 'spotify'), count: 10, diff: 'easy', time: 10, title: '⚡ Blixtquiz' } },
+  { id: 'snabb', e: '⚡', n: 'Blixtquiz', d: '10 frågor, 10 sekunder per fråga. Snabbast vinner!', o: { age: 'f', cats: Object.keys(CATS).filter(c => !MUSIC_CATS.has(c)), count: 10, diff: 'easy', time: 10, title: '⚡ Blixtquiz' } },
 ];
 
 // ───────────────────────── Spotify på värdskärmen ─────────────────────────
@@ -1155,7 +1168,7 @@ function renderSetup(tab = 'gen', mode = setupMode) {
       <section class="opt"><h3>Svårighet</h3><div class="chips">${[['easy', 'Lätt'], ['mix', 'Blandat'], ['hard', 'Svår']].map(([k, l]) => chip(s.diff === k, `data-diff="${k}"`, l)).join('')}</div></section>
       <section class="opt"><h3>Tid per fråga</h3><div class="chips">${[['auto', 'Auto'], [10, '10 s'], [20, '20 s'], [30, '30 s'], [60, '60 s']].map(([k, l]) => chip(String(s.time) === String(k), `data-time="${k}"`, l)).join('')}</div></section>
     </div>
-    <div class="setup-go"><span class="match">${n} frågor matchar${s.cats.includes('spotify') ? ' (inkl. musikfrågor)' : ''}${n && n < s.count ? ` – quizet blir ${n} frågor` : ''}</span><button class="btn primary big" id="createBtn" ${n ? '' : 'disabled'}>${solo ? 'Starta ▶' : keep ? 'Byt till det här quizet ▶' : 'Skapa spelrum ▶'}</button></div>`;
+    <div class="setup-go"><span class="match">${n} frågor matchar${s.cats.some(c => MUSIC_CATS.has(c)) ? ' (inkl. musikfrågor)' : ''}${n && n < s.count ? ` – quizet blir ${n} frågor` : ''}</span><button class="btn primary big" id="createBtn" ${n ? '' : 'disabled'}>${solo ? 'Starta ▶' : keep ? 'Byt till det här quizet ▶' : 'Skapa spelrum ▶'}</button></div>`;
   } else if (tab === 'pre') {
     body = `<div class="presets">${PRESETS.map(p => `<button class="preset" data-pre="${p.id}"><span class="pe">${p.e}</span><b>${esc(p.n)}</b><small>${esc(p.d)}</small><span class="pmeta">${p.o.count} frågor</span></button>`).join('')}</div>
       <h3 class="pre-head">🎵 Musikquiz med tema</h3>

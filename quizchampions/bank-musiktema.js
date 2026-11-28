@@ -1,13 +1,14 @@
 /* Quiz Champions – faktafrågor till musikquizen med tema (hiphop, 90-tal, 00-tal, albansk musik, 2Pac, jul).
  * T(tema, åldrar, svårighet, fråga, RÄTT, fel1, fel2, fel3) · TF(tema, …, påstående, sant/falskt) · TY(tema, …, fråga, årtal) = närmast rätt år
- * Frågorna ligger i kategorin Musikfakta och används även i vanliga quiz. */
+ * Frågorna ligger i kategorin Musikfakta och används även i vanliga quiz – utom albansk musik, som har en egen kategori (🇽🇰 Albansk musik). */
 (function () {
   const B = window.QK_BANK, { num } = window.QKB;
-  const T = (tema, a, d, q, ...o) => B.push({ c: 'musik', tema, a, d, g: 'tema-' + tema, q, o });
-  const TF = (tema, a, d, q, tf) => B.push({ c: 'musik', tema, a, d, g: 'tema-' + tema, q, tf });
+  const cat = tema => tema === 'shqip' || tema === 'albansk' ? 'shqip' : 'musik';
+  const T = (tema, a, d, q, ...o) => B.push({ c: cat(tema), tema, a, d, g: 'tema-' + tema, q, o });
+  const TF = (tema, a, d, q, tf) => B.push({ c: cat(tema), tema, a, d, g: 'tema-' + tema, q, tf });
   const TY = (tema, a, d, q, y, span = 40) => {
     const off = Math.round(span * (0.3 + ((y * 7) % 40) / 100)), min = y - off;
-    num('musik', a, d, q, y, min, min + span, 1, '', { fmt: 'year', tol: 1, tema, g: 'tema-' + tema });
+    num(cat(tema), a, d, q, y, min, min + span, 1, '', { fmt: 'year', tol: 1, tema, g: 'tema-' + tema });
   };
 
   // ───────── Hiphop ─────────
@@ -139,6 +140,43 @@
   T(Q,'23',3,'I vilken tysk stad växte Ardian Bujupi upp?','Heidelberg','Hamburg','Köln','Dresden');
   T(Q,'23',3,'Vad heter rapparen Majk egentligen?','Kastriot Rexha','Gramoz Aliu','Xhonatan Isufi','Viktor Palokaj');
   T(Q,'23',3,'Vad heter rapparen Don Xhoni egentligen?','Xhonatan Isufi','Kastriot Rexha','Gramoz Aliu','Getoar Selimi');
+  T(Q,'23',3,'Vad heter rapparen Unikkatil egentligen?','Viktor Palokaj','Kastriot Rexha','Rigels Rajku','Gramoz Aliu');
+  T(Q,'23',3,'Vad heter rapparen Noizy egentligen?','Rigels Rajku','Viktor Palokaj','Xhonatan Isufi','Kastriot Rexha');
+  T(Q,'23',3,'Från vilken kommun i Kosovo kommer rapparen Don Xhoni?','Drenas','Ferizaj','Gjilan','Peja');
+  T(Q,'23',3,'I vilken rapgrupp började Majk sin karriär?','TDS','Tingulli 3nt','2po2','Ritmi i Rrugës');
+  T(Q,'23',2,'Vilken rappare gjorde sommarhiten "Sjena Mo" med Majk 2015?','Ghetto Geasy','Noizy','Mozzik','Capital T');
+  T(Q,'123',2,'Vilken österrikisk rappare gjorde låten "Toto" med Noizy?','RAF Camora','Bonez MC','Capital Bra','Luciano');
+  T(Q,'123',2,'Vem gjorde låten "Romeo & Juliet" tillsammans med Mozzik?','Loredana','Dhurata Dora','Elvana Gjata','Tayna');
+  T(Q,'123',2,'Vem gjorde "Shqiptar" tillsammans med Mozzik?','Unikkatil','Noizy','Capital T','Majk');
+  T(Q,'123',2,'Vilken världsstjärna gjorde en remix av Era Istrefis "Bonbon"?','Post Malone','Drake','Ed Sheeran','The Weeknd');
+  T(Q,'123',2,'Vad heter Era Istrefis storasyster, som också är sångerska?','Nora Istrefi','Rita Ora','Dafina Zeqiri','Elvana Gjata');
+  T(Q,'123',1,'Vem gjorde låten "Xhelozia"?','Mozzik','Noizy','Butrint Imeri','Yll Limani');
+  T(Q,'123',1,'Vem sjunger "Dujem"?','Butrint Imeri','Yll Limani','Mozzik','Ardian Bujupi');
+  T(Q,'123',1,'Vem gjorde låten "Tela"?','Kida','Tayna','Dhurata Dora','Era Istrefi');
+  T(Q,'123',1,'Vem gjorde låten "Princess Diana"?','Ledri Vula','Kida','Capital T','Noizy');
+  T(Q,'123',1,'Vem sjunger "Si Ai"?','Tayna','Elvana Gjata','Dafina Zeqiri','Era Istrefi');
+  T(Q,'123',1,'Vem sjunger "Clap Clap"?','Elvana Gjata','Dhurata Dora','Tayna','Kida');
+  T(Q,'123',1,'Vem gjorde låten "Nummer 1"?','Noizy','Mozzik','Ledri Vula','Butrint Imeri');
+  T(Q,'123',1,'Vem sjunger "Adrenalina"?','Dhurata Dora','Era Istrefi','Elvana Gjata','Dafina Zeqiri');
+  T(Q,'123',1,'Vem sjunger "Dumlla Dumlla"?','Dafina Zeqiri','Tayna','Kida','Dhurata Dora');
+  T(Q,'123',1,'Vem sjunger "Merri krejt"?','Yll Limani','Butrint Imeri','Ardian Bujupi','Noizy');
+  T(Q,'123',1,'Vem sjunger "Cika Cika"?','Ardian Bujupi','Butrint Imeri','Yll Limani','Mozzik');
+  T(Q,'123',2,'Vem gjorde "Bongo", en av Capital T:s mest kända låtar?','Capital T','Majk','Ghetto Geasy','Don Xhoni');
+  T(Q,'0123',1,'Låten heter "Zemër". Vad betyder zemër på svenska?','Hjärta','Kärlek','Stjärna','Sommar');
+  T(Q,'0123',1,'Låten heter "Sheqer". Vad betyder sheqer på svenska?','Socker','Salt','Glass','Honung');
+  T(Q,'123',1,'Låten heter "Dashni". Vad betyder dashni på svenska?','Kärlek','Vänskap','Glädje','Saknad');
+  T(Q,'123',2,'Låten heter "Malli". Vad betyder malli på svenska?','Längtan','Regnet','Natten','Lyckan');
+  T(Q,'123',1,'Låten heter "Prit". Vad betyder prit på svenska?','Vänta','Spring','Dansa','Kom');
+  T(Q,'123',2,'Låten heter "Vone". Vad betyder vone på svenska?','Sent','Tidigt','Snart','Aldrig');
+  T(Q,'123',2,'Låten heter "Larg". Vad betyder larg på svenska?','Långt bort','Nära','Hemma','Uppe');
+  T(Q,'123',2,'Låten heter "Më mungon". Vad betyder det på svenska?','Jag saknar dig','Jag älskar dig','Jag väntar','Kom hem');
+  T(Q,'123',2,'Låten heter "Ku je". Vad betyder det på svenska?','Var är du','Vem är du','Hur mår du','Kom hit');
+  T(Q,'123',2,'Låten heter "Syte e mi". Vad betyder det på svenska?','Mina ögon','Mitt hjärta','Min stad','Min syster');
+  T(Q,'123',2,'Låten heter "Lule e Dashnisë". Vad betyder lule?','Blomma','Stjärna','Fågel','Sol');
+  T(Q,'123',1,'Låten heter "Shqiptar". Vad betyder shqiptar?','Albanier','Kosovo','Örn','Hemland');
+  TF(Q,'123',1,'Dafina Zeqiri är född i Sverige.',true);
+  TF(Q,'123',2,'Butrint Imeri är född i Kosovo.',false);
+  TF(Q,'123',2,'Dhurata Dora är född i Tyskland.',true);
 
   // ───────── Albansk musik ─────────
   const A = 'albansk';

@@ -8,6 +8,7 @@
   C.flagga = { n: 'Flaggor', e: '🏳️' };
   C.ordning = { n: 'Sortera i rätt ordning', e: '🔢' };
   C.spotify = sp;
+  C.shqip = { n: 'Albansk musik', e: '🇽🇰' }; // albanska låtar (Spotify) + fakta om albansk musik
   // en flaggfrågas identitet är bilden (texten är densamma för alla), en sorteringsfrågas även alternativen
   const key = window.QK_KEY; window.QK_KEY = q => q.img ? q.q + ' | ' + q.img : q.items ? q.q + ' | ' + q.items.join(' · ') : key(q);
 
