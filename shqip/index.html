@@ -75,6 +75,9 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:2px d
 @media (min-aspect-ratio:3/4){#intro{background:url(img/intro.webp) center/contain no-repeat,linear-gradient(135deg,#ea3a28,#fdd454)}}
 #intro.off{opacity:0;pointer-events:none}
 #intro span{margin-top:calc(10px + env(safe-area-inset-top));background:#fff;border:3px solid var(--line);border-radius:20px;padding:6px 16px;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--line);animation:bob 1.6s ease-in-out infinite;display:none}
+.seg{display:flex;gap:6px;margin-bottom:12px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:4px;box-shadow:0 4px 0 var(--line)}
+.seg button{flex:1;min-height:48px;border:0;border-radius:13px;background:none;font:600 13px Fredoka,sans-serif;color:var(--mut);cursor:pointer;padding:4px 2px}
+.seg button span{display:block;font-size:19px}.seg button.on{background:#2777C7;color:#fff}
 .warn{font-size:12px;color:var(--mut);text-align:center;margin:16px 8px}
 .today{background:linear-gradient(135deg,#2777C7,#5B4BD8);color:#fff;text-align:center}
 .today .mode{color:#fff;opacity:.9}.today h3{margin:4px 0 2px;font-size:24px}.today .n{font-size:15px;opacity:.95}
@@ -110,7 +113,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #2777C7;outline-offs
 /* ============ VERSION & UPPDATERING ============
    Höj VER (och CACHE i sw.js) när du ändrar appen, kör sedan: python3 bump.py 1.0.1 "Vad som är nytt"
    Appen kollar version.json vid start, när du kommer tillbaka och var 30:e minut, och visar då "Ny version – Uppdatera". */
-const VER="1.2.0";
+const VER="1.2.1";
 const $=s=>document.querySelector(s),app=$("#app");
 const SQ=window.SQApp||null,IN_APP=!!SQ;
 const COLORS=["#DC3218","#2777C7","#228342","#8753F1","#AF600C","#D72488","#107F7F","#D24026","#4B6ED1","#8C7000","#E1292F","#328341","#7257FF","#B25F00","#1B7BA5","#C2417A","#3D805A","#B75C1A"];
@@ -293,14 +296,15 @@ function learn(){
  if(S.cat){const c=DATA.find(x=>x.id==S.cat);
   app.innerHTML=`<button class="back" id="bk">← Alla kategorier</button><h2>${c.e} ${c.name}</h2><div class="card">`+
   c.items.map(it=>{const x={sq:it[0]};return`<div class="row"><span class="dot ${dotCls(x)}"></span><div class="x"><div class="sq">${esc(it[0])}${it[2]?`<span class="tag">${it[2]}</span>`:""}</div><div class="sv">${esc(it[1])}</div>${it[3]?`<div class="note">${esc(it[3])}</div>`:""}</div><button class="spk" data-s="${esc(it[0])}" aria-label="Lyssna: ${esc(it[0])}">🔊</button></div>`}).join("")+
-  `<div class="note" style="margin-top:8px"><span class="dot k1" style="display:inline-block;vertical-align:middle"></span> övar på · <span class="dot k2" style="display:inline-block;vertical-align:middle"></span> kan</div></div><button class="btn green" id="go">🎯 Öva den här kategorin</button>`;
+  `<div class="note" style="margin-top:8px"><span class="dot k1" style="display:inline-block;vertical-align:middle"></span> övar på · <span class="dot k2" style="display:inline-block;vertical-align:middle"></span> kan</div></div><button class="btn green" id="go">🎯 Öva den här kategorin</button><button class="btn alt" id="gt" style="margin-top:12px">✍️ Skrivövning i den här kategorin</button>`;
   $("#bk").onclick=()=>{S.cat=null;render()};
+  $("#gt").onclick=()=>{P.qmode="type";save();S.tab="quiz";qz.n=0;qz.score=0;nav();head();quiz();scrollTo(0,0)};
   $("#go").onclick=()=>{const p=todayPlan(c.id,6);let due=p.due;if(due.length+p.nw.length<8)due=due.concat(weakest(c.id,8-due.length-p.nw.length).filter(x=>!due.includes(x)));startSession(buildQueue(due,p.nw),"cat")};
   app.querySelectorAll(".spk").forEach(b=>b.onclick=()=>say(b.dataset.s));return}
  const {due,nw}=todayPlan(),d=wordOfDay(),mins=Math.max(1,Math.round(due.length*.3+nw.length*.6));
  const hero=due.length+nw.length?`<div class="card today"><div class="mode">📅 Dagens repetition</div><h3>${[due.length?due.length+" att repetera":"",nw.length?nw.length+" nya fraser":""].filter(Boolean).join(" · ")}</h3><div class="n">ca ${mins} min</div><button class="btn" id="st">▶ Starta</button></div>`
   :`<div class="card today"><div class="mode">📅 Dagens repetition</div><h3>✅ Klart för idag!</h3><div class="n">Imorgon: ${dueTomorrow()} att repetera</div><div class="two"><button class="btn" id="mn">🌱 5 nya</button><button class="btn" id="mx">🔁 Öva extra</button></div></div>`;
- app.innerHTML=hero+`<div class="card hero"><div class="big-e">💡</div><div class="t"><small>DAGENS ORD</small><div class="w">${esc(d.sq)}</div><div>${esc(d.sv)}</div></div><button class="spk" id="dw" aria-label="Lyssna på dagens ord">🔊</button></div>
+ app.innerHTML=hero+`<div class="two" style="margin:0 0 14px"><button class="btn alt" id="qt">✍️ Skrivövning</button><button class="btn alt" id="ql">🎧 Hörövning</button></div><div class="card hero"><div class="big-e">💡</div><div class="t"><small>DAGENS ORD</small><div class="w">${esc(d.sq)}</div><div>${esc(d.sv)}</div></div><button class="spk" id="dw" aria-label="Lyssna på dagens ord">🔊</button></div>
  <div class="grid">`+DATA.map(c=>`<button class="tile" data-c="${c.id}" style="background:${col(c)}"><span class="e">${c.e}</span><b>${c.name}</b><small>${c.items.length} fraser · ${pct(c)}% kan</small><div class="bar"><i style="width:${pct(c)}%"></i></div></button>`).join("")+`</div>
  <div class="card" style="margin-top:14px"><b>Kosovo-albanska 🇽🇰</b><div class="note" style="font-size:14px;margin-top:4px">${KSNOTE}</div><div class="note"><span class="tag" style="margin:0">KS</span> = vanlig kosovarisk vardagsform</div></div>
  <p class="warn">Innehållet är AI-genererat – låt gärna en modersmålstalare dubbelkolla uttryck och dialektformer.</p>`;
@@ -308,6 +312,8 @@ function learn(){
  if($("#mn"))$("#mn").onclick=()=>startSession(buildQueue([],todayPlan(null,5).nw),"extra");
  if($("#mx"))$("#mx").onclick=()=>{const w=weakest(null,10);if(!w.length){toast("Lär dig några fraser först 🌱",3000);return}startSession(w.map(it=>({it,t:typeFor(it)})),"extra")};
  $("#dw").onclick=()=>say(d.sq);
+ $("#qt").onclick=()=>{P.qmode="type";save();S.tab="quiz";qz.n=0;qz.score=0;render()};
+ $("#ql").onclick=()=>{P.qmode="listen";save();S.tab="quiz";qz.n=0;qz.score=0;render()};
  app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;render();scrollTo(0,0)})}
 
 let fc={q:[],i:0,flip:false};
@@ -330,16 +336,20 @@ function cards(){
   $("#hard").onclick=()=>{grade(it,false,0);fc.q.push(it);fc.i++;fc.flip=false;draw()}}}
 
 let qz={n:0,score:0};
+const QM=[["mix","🎲","Blandat"],["mc","🔤","Flerval"],["type","✍️","Skriv"],["listen","🎧","Lyssna"]];
 function quiz(){
- app.innerHTML=poolSel()+`<div id="qw"></div>`;
+ const m=P.qmode||"mix";
+ app.innerHTML=`<div class="seg" role="tablist" aria-label="Övningstyp">${QM.map(x=>`<button class="${m==x[0]?"on":""}" data-m="${x[0]}" role="tab" aria-selected="${m==x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join("")}</div>`+poolSel()+`<div id="qw"></div>`;
+ app.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{P.qmode=b.dataset.m;save();qz.n=0;qz.score=0;quiz()});
  $("#pool").onchange=()=>{qz.n=0;qz.score=0;quiz()};
  const p=pool();
  if(qz.n>=10){const em=qz.score>=9?"🏆":qz.score>=7?"🥳":qz.score>=5?"👍":"💪";if(qz.score>=5)confetti(160);addXP(10);
   $("#qw").innerHTML=`<div class="card" style="text-align:center"><div class="big-e">${em}</div><h2>${qz.score} av 10 rätt!</h2><div>${qz.score>=9?"Fantastiskt! 🇽🇰":qz.score>=7?"Mycket bra!":qz.score>=5?"Bra jobbat – fortsätt öva!":"Öva lite till, du klarar det!"}</div></div><button class="btn" id="re">Spela igen</button>`;
   $("#re").onclick=()=>{qz.n=0;qz.score=0;quiz()};return}
  if(p.length<4){$("#qw").innerHTML='<div class="card">Välj en större kategori.</div>';return}
- const it=p[Math.floor(Math.random()*p.length)],T=["mc_sq","mc_sv","type"].concat(hasAud(it)?["listen"]:[]);
- const t=box(it)>=2?T[1+Math.floor(Math.random()*(T.length-1))]:T[Math.floor(Math.random()*2)];
+ const it=p[Math.floor(Math.random()*p.length)],r=Math.random(),A=hasAud(it);
+ const t=m=="mc"?(r<.5?"mc_sq":"mc_sv"):m=="type"?"type":m=="listen"?(A?"listen":"type"):
+  (box(it)>=2?["mc_sv","type","type"].concat(A?["listen"]:[])[Math.floor(r*(A?4:3))]:(r<.35?"mc_sq":r<.7?"mc_sv":"type"));
  $("#qw").innerHTML=`<div class="qh"><span>Fråga ${qz.n+1} av 10</span><span>✅ ${qz.score}</span></div><div class="pb"><i style="width:${qz.n*10}%"></i></div><div id="exw"></div>`;
  exercise($("#exw"),it,t,r=>{if(r.ok){qz.score++;addXP(r.hints?Math.max(1,5-2*r.hints):5)}grade(it,r.ok,r.hints);qz.n++;quiz();scrollTo(0,0)})}
 

@@ -1,6 +1,6 @@
 {
- "version": "1.2.0",
- "notes": "Dagens repetition med smart repetition, skriv- och hörövningar, ledtrådar och tydligare färger",
+ "version": "1.2.1",
+ "notes": "Skriv- och hörövning direkt från startsidan, välj övningstyp i Quiz",
  "apk": {
   "code": 1,
   "url": "https://drenicapb.github.io/Spel/app/Shqip.apk"
