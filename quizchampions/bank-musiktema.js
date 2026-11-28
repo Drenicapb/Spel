@@ -177,6 +177,28 @@
   TF(Q,'123',1,'Dafina Zeqiri är född i Sverige.',true);
   TF(Q,'123',2,'Butrint Imeri är född i Kosovo.',false);
   TF(Q,'123',2,'Dhurata Dora är född i Tyskland.',true);
+  // Äldre / patriotiska / folk / rock
+  T(Q,'123',1,'Vem sjöng den kända låten "Xhamadani vija vija" med gruppen Ilirët?','Shemi (Shemsi Krasniqi)','Ilir Shaqiri','Sabri Fejzullahu','Adem Ramadani');
+  T(Q,'123',2,'Vilken grupp var Shemi sångare i?','Ilirët','Elita 5','Gjurmët','Asgjë Sikur Dielli');
+  T(Q,'123',2,'"Xhamadani" i låten "Xhamadani vija vija" är …','En traditionell herrväst','En hatt','Ett instrument','En dans');
+  T(Q,'123',2,'Var är Ilir Shaqiri född?','Burojë i Skenderaj (Drenica)','Prizren','Tirana','Skopje');
+  T(Q,'123',2,'Vilken musik är Ilir Shaqiri mest känd för?','Patriotisk/folkmusik','Hiphop','Hårdrock','Techno');
+  T(Q,'123',1,'Vem sjunger "Moj e rritur në Kosovë"?','Ilir Shaqiri','Shemi','Elita 5','Mozzik');
+  T(Q,'123',2,'Vem sjunger "Dridhe Shkup e Shkodër"?','Ilir Shaqiri','Sabri Fejzullahu','Leonora Jakupi','Noizy');
+  T(Q,'123',2,'Vilken musikstil spelar Elita 5?','Rock','Folkmusik','Rap','Schlager');
+  T(Q,'123',3,'Vad heter Elita 5:s debutalbum från 2005?','Bardh e Zi','Faleminderit','Only For You','Çmendem');
+  T(Q,'123',1,'Vem gjorde låten "Faleminderit"?','Elita 5','Ilirët','Dhurata Dora','Ilir Shaqiri');
+  T(Q,'123',1,'Låten heter "Faleminderit". Vad betyder det på svenska?','Tack','Förlåt','Hej då','Välkommen');
+  T(Q,'123',2,'Låten heter "Me fal". Vad betyder det på svenska?','Förlåt mig','Tack','Saknar dig','Kom tillbaka');
+  T(Q,'123',2,'Vem sjunger "Merrma shiun e Prishtinës"?','Sabri Fejzullahu','Ilir Shaqiri','Elita 5','Yll Limani');
+  T(Q,'123',2,'Låten heter "Mërgimtari". Vem är en mërgimtar?','En utvandrare som bor utomlands','En soldat','En bonde','En lärare');
+  T(Q,'123',2,'Vem sjunger "A vritet pafajësia"?','Leonora Jakupi','Shkurte Fejza','Nexhmije Pagarusha','Dafina Zeqiri');
+  T(Q,'123',2,'Vem sjunger "Kosova e Adem Jasharit"?','Shkurte Fejza','Leonora Jakupi','Mihrije Braha','Era Istrefi');
+  T(Q,'123',2,'Vem sjunger "Mbi re"?','Nexhmije Pagarusha','Shyhrete Behluli','Leonora Jakupi','Dhurata Dora');
+  T(Q,'123',2,'Låten heter "Treni i fundit". Vad betyder det på svenska?','Sista tåget','Första bussen','Långa vägen','Nya staden');
+  TF(Q,'123',1,'Elita 5 är ett rockband.',true);
+  TF(Q,'123',2,'Ilir Shaqiri är född i Skenderaj-trakten i Drenica.',true);
+  TF(Q,'123',2,'Shemi var sångare i Elita 5.',false);
 
   // ───────── Albansk musik ─────────
   const A = 'albansk';
