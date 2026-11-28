@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flyttar dina sparade data…</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:600 18px system-ui,sans-serif;background:#FFF4E0;color:#2B1B17;text-align:center;padding:20px}</style>
+</head><body><div>🚚 Flyttar dina sparade data till apps-6lf.pages.dev…</div>
+<script>
+/* Apparna har flyttat till Cloudflare (apps-6lf.pages.dev). Den här sidan skickar med allt som sparats för
+   drenicapb.github.io (localStorage) till https://apps-6lf.pages.dev/flytt.html, som sparar det och öppnar appen. */
+(function(){
+ const till=new URLSearchParams(location.search).get("till")||"/";
+ const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);d[k]=localStorage.getItem(k)}}catch(e){}
+ const s=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+ location.replace("https://apps-6lf.pages.dev/flytt.html#till="+encodeURIComponent(till)+"&d="+encodeURIComponent(s));
+})();
+</script></body></html>
