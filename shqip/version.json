@@ -1,6 +1,6 @@
 {
- "version": "1.1.0",
- "notes": "Egen albansk röst – alla fraser har nu inlästa ljud",
+ "version": "1.2.0",
+ "notes": "Dagens repetition med smart repetition, skriv- och hörövningar, ledtrådar och tydligare färger",
  "apk": {
   "code": 1,
   "url": "https://drenicapb.github.io/Spel/app/Shqip.apk"

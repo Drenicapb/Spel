@@ -17,9 +17,9 @@ body{font:500 17px/1.35 Fredoka,ui-rounded,"Nunito",system-ui,sans-serif;color:v
  background:radial-gradient(circle at 12% 8%,#ffd9a0 0 90px,transparent 91px),radial-gradient(circle at 92% 22%,#ffb3a3 0 70px,transparent 71px),radial-gradient(circle at 80% 92%,#ffe28a 0 110px,transparent 111px),var(--bg);
  background-attachment:fixed;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(180deg,#E8432A,#F2662B);color:#fff;border-radius:0 0 26px 26px;box-shadow:0 5px 0 #b3301b}
-header h1{margin:0;font-size:24px;flex:1;letter-spacing:.3px}header h1 b{color:var(--yel)}
-.chip{background:#ffffff30;border-radius:20px;padding:5px 11px;font-weight:600;font-size:15px;white-space:nowrap}
-.menu-b{background:#ffffff30;border:0;color:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
+header h1{margin:0;font-size:22px;flex:1;letter-spacing:.3px;white-space:nowrap;min-width:0}header h1 b{color:var(--yel)}
+.chip{background:#ffffff30;border-radius:20px;padding:5px 10px;font-weight:600;font-size:15px;white-space:nowrap}
+.menu-b{background:#ffffff30;border:0;color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;flex:none}
 main{max-width:600px;margin:0 auto;padding:16px 14px}
 h2{margin:6px 2px 12px;font-size:24px}
 .card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 5px 0 var(--line)}
@@ -30,18 +30,19 @@ h2{margin:6px 2px 12px;font-size:24px}
 .tile:active,.btn:active,.opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
 .tile .e{font-size:34px;display:block;animation:bob 3s ease-in-out infinite}
 .tile b{display:block;font-size:17px;line-height:1.15;margin-top:2px;text-shadow:0 2px 0 #0003}
-.tile small{opacity:.9;font-size:13px}
+.tile small{font-size:13px}
 .bar{height:9px;background:#0003;border-radius:6px;margin-top:auto;overflow:hidden;border:2px solid #0004}.bar i{display:block;height:100%;background:#fff}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
 .btn{display:block;width:100%;border:3px solid var(--line);background:var(--red);color:#fff;border-radius:18px;padding:13px 16px;font:700 18px Fredoka,ui-rounded,sans-serif;cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s}
-.btn.alt{background:#fff;color:var(--ink)}.btn.blue{background:var(--blue)}.btn.green{background:#2FB35A}
+.btn.alt{background:#fff;color:var(--ink)}.btn.blue{background:#2777C7}.btn.green{background:#228342}
+.btn:disabled{opacity:.5}
 .back{background:none;border:0;font:700 17px Fredoka,sans-serif;color:var(--red);padding:2px 0 10px;cursor:pointer}
 .row{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:2px dashed #e3d5c4}.row:last-child{border:0}
 .row .x{flex:1}.sq{font-weight:700;font-size:20px}.sv{color:var(--mut);font-size:15px}.note{font-size:13px;color:var(--mut)}
 .tag{font-size:11px;background:var(--red);color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:middle;font-weight:700}
 .spk{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--yel);font-size:19px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .spk:active{transform:translateY(3px);box-shadow:none}
-.dot{width:12px;height:12px;border-radius:50%;background:#e3d5c4;flex:none}.dot.k1{background:var(--yel)}.dot.k2{background:#2FB35A}
+.dot{width:12px;height:12px;border-radius:50%;background:#e3d5c4;flex:none}.dot.k1{background:var(--yel)}.dot.k2{background:#228342}
 select{font:600 16px Fredoka,sans-serif;padding:11px;border-radius:16px;border:3px solid var(--line);background:#fff;color:var(--ink);width:100%;margin-bottom:12px;box-shadow:0 4px 0 var(--line)}
 .flip{perspective:900px;margin-bottom:14px}
 .face{min-height:230px;border:3px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;cursor:pointer;transition:transform .35s;background:#fff}
@@ -49,9 +50,10 @@ select{font:600 16px Fredoka,sans-serif;padding:11px;border-radius:16px;border:3
 .face .big{font-size:32px;font-weight:700;line-height:1.15}
 .pop{animation:pop .35s}
 @keyframes pop{0%{transform:scale(.88) rotate(-2deg)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
-.two{display:flex;gap:10px;margin-top:6px}.two .btn{flex:1}
+.two{display:flex;gap:10px;margin-top:6px}.two .btn{flex:1;white-space:nowrap;padding:13px 8px;font-size:17px}
 .opt{display:block;width:100%;text-align:left;margin-top:10px;padding:14px;border-radius:18px;border:3px solid var(--line);background:#fff;font:600 18px Fredoka,sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s}
-.opt.ok{background:#2FB35A;color:#fff;animation:pop .35s}.opt.bad{background:#E5484D;color:#fff;animation:shake .35s}
+.opt.ok{background:#228342;color:#fff;animation:pop .35s}.opt.bad{background:#C62A2F;color:#fff;animation:shake .35s}
+.opt:disabled{cursor:default}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .qh{display:flex;justify-content:space-between;font-weight:600;font-size:14px;color:var(--mut);margin-bottom:6px}
 .pb{height:14px;border:3px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}.pb i{display:block;height:100%;background:linear-gradient(90deg,#FFC83A,#E8432A)}
@@ -74,6 +76,24 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:2px d
 #intro.off{opacity:0;pointer-events:none}
 #intro span{margin-top:calc(10px + env(safe-area-inset-top));background:#fff;border:3px solid var(--line);border-radius:20px;padding:6px 16px;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--line);animation:bob 1.6s ease-in-out infinite;display:none}
 .warn{font-size:12px;color:var(--mut);text-align:center;margin:16px 8px}
+.today{background:linear-gradient(135deg,#2777C7,#5B4BD8);color:#fff;text-align:center}
+.today .mode{color:#fff;opacity:.9}.today h3{margin:4px 0 2px;font-size:24px}.today .n{font-size:15px;opacity:.95}
+.today .btn{background:var(--yel);color:var(--ink);margin-top:12px;font-size:20px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.stats span{background:#FFE3B0;border-radius:12px;padding:5px 10px;font-weight:600;font-size:14px}
+.mode{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.prompt{font-size:28px;font-weight:700;line-height:1.15;margin:8px 0 6px}
+.spk.listen{width:88px;height:88px;font-size:38px}
+.sesh{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700;color:var(--mut)}.sesh .pb{flex:1;margin:0}
+.x-b{background:none;border:0;font:700 24px Fredoka,sans-serif;color:var(--mut);width:44px;height:44px;cursor:pointer;flex:none}
+.inp{display:block;width:100%;font:600 22px Fredoka,sans-serif;padding:12px 14px;border:3px solid var(--line);border-radius:18px;box-shadow:0 4px 0 var(--line);color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text;outline:none}
+.inp:focus{border-color:var(--blue)}.inp.good{background:#E3F6E8}.inp.wrong{background:#FDE4E4}
+.keys{display:flex;gap:8px;margin:12px 0}
+.key{flex:none;width:52px;height:48px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 22px Fredoka,sans-serif;box-shadow:0 3px 0 var(--line);cursor:pointer}
+.hint{background:#FFF0C2;border:2px dashed #8C7000;border-radius:14px;padding:8px 12px;font-size:22px;font-weight:700;letter-spacing:2px;margin:10px 0 0;word-break:break-word}
+.fb{border-radius:22px;padding:14px;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);margin-top:14px;background:#fff}
+.fb.ok{background:#E3F6E8}.fb.no{background:#FDE4E4}.fb h3{margin:0 0 6px;font-size:20px}
+button:focus-visible,select:focus-visible{outline:3px solid #2777C7;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -90,23 +110,31 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:2px d
 /* ============ VERSION & UPPDATERING ============
    Höj VER (och CACHE i sw.js) när du ändrar appen, kör sedan: python3 bump.py 1.0.1 "Vad som är nytt"
    Appen kollar version.json vid start, när du kommer tillbaka och var 30:e minut, och visar då "Ny version – Uppdatera". */
-const VER="1.1.0";
+const VER="1.2.0";
 const $=s=>document.querySelector(s),app=$("#app");
 const SQ=window.SQApp||null,IN_APP=!!SQ;
-const COLORS=["#E8432A","#2A7FD4","#2FB35A","#8E5CF2","#F08A1C","#E0449B","#14A3A3","#D9482F","#5B7BD5","#C9A100","#E5484D","#3C9D4E","#7B61FF","#E57A00","#1F8FBF","#C2417A","#4C9F70","#D2691E"];
-let P={known:{},xp:0,last:"",streak:0};
+const COLORS=["#DC3218","#2777C7","#228342","#8753F1","#AF600C","#D72488","#107F7F","#D24026","#4B6ED1","#8C7000","#E1292F","#328341","#7257FF","#B25F00","#1B7BA5","#C2417A","#3D805A","#B75C1A"];
+const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+let P={known:{},xp:0,last:"",streak:0,srs:{},nd:{d:"",n:0},freeze:0,auto:true,done:""};
 try{Object.assign(P,JSON.parse(localStorage.getItem("sq3")||"{}"))}catch(e){}
+P.srs=P.srs||{};P.nd=P.nd||{d:"",n:0};if(P.auto===undefined)P.auto=true;P.freeze=P.freeze||0;
 function save(){try{localStorage.setItem("sq3",JSON.stringify(P))}catch(e){}}
-const today=()=>new Date().toISOString().slice(0,10);
-function touchStreak(){const t=today();if(P.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last===y?P.streak+1:1;P.last=t;save()}
-function addXP(n){touchStreak();P.xp+=n;save();head()}
+const dstr=ms=>{const x=new Date(ms);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const today=()=>dstr(Date.now()),addDays=n=>dstr(Date.now()+n*864e5);
+const gapDays=d=>d?Math.round((new Date(today())-new Date(d))/864e5):99;
+/* Flytta över framsteg från version 1.x (P.known per kategori:index) till repetitionssystemet */
+if(!(P.v>=2)){DATA.forEach(c=>c.items.forEach((it,i)=>{const k=P.known[c.id+":"+i];if(k&&!P.srs[it[0]])P.srs[it[0]]=k>=2?{b:3,due:addDays(3),l:0}:{b:1,due:today(),l:0}}));P.v=2;save()}
+function touchStreak(){const t=today();if(P.last===t)return;const g=gapDays(P.last);
+ if(g===1)P.streak++;else if(g===2&&P.freeze>0){P.freeze--;P.streak++;toast("🧊 En frysdag räddade din streak!",4000)}else P.streak=1;
+ if(P.streak%7===0&&P.freeze<2){P.freeze++;setTimeout(()=>toast("🧊 Du fick en frysdag – den skyddar streaken om du missar en dag.",5000),1200)}
+ P.last=t;save()}
+function addXP(n){touchStreak();const lv=level();P.xp+=n;save();head();if(level()>lv)toast("⭐ Nivå "+level()+"! 🎉",3000)}
 function level(){return Math.floor(P.xp/100)+1}
-function head(){$("#xp").textContent="⭐ Nivå "+level()+" · "+P.xp+" XP";$("#fire").textContent="🔥 "+(P.last&&Math.abs((new Date(today())-new Date(P.last))/864e5)<=1?P.streak:0)}
+function head(){const g=gapDays(P.last);$("#xp").textContent="⭐ "+P.xp+" XP";$("#xp").title="Nivå "+level();$("#fire").textContent="🔥 "+(g<=1||(g===2&&P.freeze>0)?P.streak:0)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const key=(c,i)=>c.id+":"+i;
 const all=()=>DATA.flatMap(c=>c.items.map((it,i)=>({c,i,sq:it[0],sv:it[1],ks:it[2],n:it[3]})));
 const col=c=>COLORS[DATA.indexOf(c)%COLORS.length];
-const pct=c=>Math.round(100*c.items.filter((_,i)=>P.known[key(c,i)]>=2).length/c.items.length);
 let toastT;function toast(m,ms){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",ms||5000)}
 
 /* ---------- uppläsning ---------- */
@@ -114,11 +142,11 @@ let toastT;function toast(m,ms){const t=$("#toast");t.textContent=m;t.style.disp
 let AUD=null,audP=null,curA=null;
 function audioIdx(){if(!audP)audP=fetch("audio/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>AUD=j.files||{}).catch(()=>{AUD=null;audP=null});return audP}
 audioIdx();
-function say(txt){
+function say(txt,rate){
  const raw=String(txt),f=AUD&&AUD[raw];
  if(!f){if(!AUD)audioIdx();return sayTTS(raw)}
  try{if(curA)curA.pause();try{SQ&&SQ.stopSpeak&&SQ.stopSpeak();window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
-  curA=new Audio("audio/"+f);curA.play().catch(()=>sayTTS(raw))}catch(e){sayTTS(raw)}}
+  curA=new Audio("audio/"+f);curA.playbackRate=rate||1;curA.play().catch(()=>sayTTS(raw))}catch(e){sayTTS(raw)}}
 function sayTTS(txt){
  const text=String(txt).replace("…","");
  if(IN_APP&&SQ.speak){let r="";try{r=SQ.speak(text)}catch(e){}
@@ -135,28 +163,150 @@ function sayTTS(txt){
 /* ---------- konfetti ---------- */
 const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],raf=0;
 function fit(){cv.width=innerWidth;cv.height=innerHeight}addEventListener("resize",fit);fit();
-function confetti(n,y){n=n||90;for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:y||innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*7+4,c:COLORS[i%COLORS.length],a:Math.random()*6,va:(Math.random()-.5)*.4,l:90+Math.random()*50});if(!raf)raf=requestAnimationFrame(tick)}
+function confetti(n,y){if(RM)return;n=n||90;for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:y||innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*7+4,c:COLORS[i%COLORS.length],a:Math.random()*6,va:(Math.random()-.5)*.4,l:90+Math.random()*50});if(!raf)raf=requestAnimationFrame(tick)}
 function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.99;p.a+=p.va;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.l/30);cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()}raf=parts.length?requestAnimationFrame(tick):0}
+
+/* ---------- smart repetition (Leitner-lådor) ----------
+   P.srs[fras] = {b: låda 1–6, due: "ÅÅÅÅ-MM-DD", l: antal gånger glömd}. Rätt → nästa låda (1,2,4,7,15,30 dagar), fel → låda 1. */
+const INT=[0,1,2,4,7,15,30],NEW_DAY=8,MAXREV=20;
+const st=it=>P.srs[it.sq];
+const box=it=>(st(it)||{}).b||0;
+const isDue=it=>{const s=st(it);return!!(s&&s.b>0&&s.due<=today())};
+const hasAud=it=>!!(AUD&&AUD[it.sq]);
+function uniqItems(){const seen=new Set();return all().filter(x=>!seen.has(x.sq)&&seen.add(x.sq))}
+function newCap(){if(P.nd.d!==today())P.nd={d:today(),n:0};return Math.max(0,NEW_DAY-P.nd.n)}
+function learnNew(it){newCap();P.nd.n++;P.srs[it.sq]={b:1,due:addDays(1),l:0};save()}
+function grade(it,ok,hints){const t=today(),s=P.srs[it.sq];
+ if(!s||!s.b){P.srs[it.sq]=ok?{b:1,due:addDays(1),l:0}:{b:1,due:t,l:0};save();return}
+ if(!ok){s.b=1;s.due=addDays(1);s.l=(s.l||0)+1}
+ else if(s.due<=t){if(hints>=2)s.due=addDays(1);else{s.b=Math.min(6,s.b+1);s.due=addDays(INT[s.b])}}
+ save()}
+function todayPlan(cat,nNew){const A=uniqItems().filter(x=>!cat||x.c.id==cat);
+ const due=A.filter(isDue).sort((a,b)=>st(a).due<st(b).due?-1:st(a).due>st(b).due?1:0).slice(0,MAXREV);
+ const nw=A.filter(x=>!st(x)).slice(0,nNew==null?newCap():nNew);return{due,nw}}
+const dueTomorrow=()=>uniqItems().filter(x=>{const s=st(x);return s&&s.b>0&&s.due<=addDays(1)}).length;
+function typeFor(it){const b=box(it);if(b<=1)return"mc_sq";if(b==2)return"mc_sv";if(b==3)return"type";return hasAud(it)&&((st(it).l||0)+b)%2?"listen":"type"}
+const easier=t=>t=="type"||t=="listen"?"mc_sv":"mc_sq";
+function buildQueue(due,nw){const q=[],r=due.slice().sort(()=>Math.random()-.5);let j=0;
+ r.forEach((it,i)=>{q.push({it,t:typeFor(it)});if(i%2==1&&j<nw.length)q.push({it:nw[j++],t:"intro"})});
+ while(j<nw.length)q.push({it:nw[j++],t:"intro"});return q}
+function weakest(cat,n){return uniqItems().filter(x=>st(x)&&st(x).b>0&&(!cat||x.c.id==cat)).sort((a,b)=>box(a)-box(b)||(st(b).l||0)-(st(a).l||0)||Math.random()-.5).slice(0,n)}
+
+/* ---------- rättning av skrivsvar ---------- */
+const norm=s=>String(s).toLowerCase().replace(/…|\.\.\./g," ").replace(/['’`´]/g,"").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
+const bare=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"");
+function answers(it){const a=[it.sq];if(it.sq.includes("/"))a.push(...it.sq.split("/"));
+ const m=it.n&&it.n.match(/(?:std|ofta):\s*([^;(]+)/);if(m)a.push(...m[1].split("/"));return a.map(x=>x.trim()).filter(Boolean)}
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]}
+function judge(inp,it){const u=norm(inp),ub=bare(inp);if(!ub)return{ok:false};const A=answers(it);
+ for(const a of A){const pre=/…/.test(a),n=norm(a),b=bare(a);
+  if(u===n||(pre&&u.startsWith(n)))return{ok:true,msg:"Perfekt! 🎯"};
+  if(ub===b||(pre&&ub.startsWith(b)))return{ok:true,msg:"Rätt! Tänk på ë och ç 😉",show:true}}
+ for(const a of A){const b=bare(a),d=lev(ub,b);if((b.length>=5&&d<=1)||(b.length>=12&&d<=2))return{ok:true,msg:"Nästan rätt – kolla stavningen ✍️",show:true}}
+ return{ok:false}}
+function mask(s,h){return s.replace(/…/g,"").trim().split(/\s+/).map(w=>{const ch=[...w],k=h>=2?Math.ceil(ch.length/2):1;return ch.map((c,i)=>i<k||!/\p{L}/u.test(c)?c:"_").join("")}).join("   ")}
+const PRAISE=["Rätt! 🎉","Snyggt! 😎","Bra! 💪","Shumë mirë! 🇽🇰","Perfekt! ⭐"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function opts4(it,f){const ok=x=>x.sq!==it.sq&&x.sv!==it.sv&&x[f]!==it[f],U=uniqItems(),seen=new Set([it[f]]),out=[];
+ const add=L=>{for(const x of L.sort(()=>Math.random()-.5)){if(out.length>=3)break;if(ok(x)&&!seen.has(x[f])){seen.add(x[f]);out.push(x)}}};
+ add(U.filter(x=>x.c===it.c));add(U.filter(x=>x.c!==it.c));return[it,...out].sort(()=>Math.random()-.5)}
+
+/* ---------- övningsmotor: intro, flerval, skriv, lyssna ---------- */
+function exercise(el,it,t,done){
+ const auto=()=>{if(P.auto)say(it.sq)},tag=it.ks?`<span class="tag">KS</span>`:"";
+ function feedback(ok,o){
+  el.querySelector("#fbw").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?(o.msg||pick(PRAISE)):"Inte riktigt – så här:"}</h3>
+   <div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div class="sq">${esc(it.sq)}${tag}</div><div class="sv">${esc(it.sv)}</div>${it.n?`<div class="note">${esc(it.n)}</div>`:""}${o.typed?`<div class="note">Du skrev: <b>${esc(o.typed)}</b></div>`:""}</div><button class="spk" id="fs" aria-label="Lyssna igen">🔊</button></div></div>
+   ${o.override?`<button class="btn alt" id="ov" style="margin-top:12px">✋ Jag hade faktiskt rätt</button>`:""}
+   <button class="btn blue" id="fn" style="margin-top:12px">Fortsätt →</button>`;
+  $("#fs").onclick=()=>say(it.sq);
+  if(o.override)$("#ov").onclick=()=>done({ok:true,hints:o.hints||0});
+  $("#fn").onclick=()=>done({ok,hints:o.hints||0});
+  setTimeout(()=>$("#fn")&&$("#fn").scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"}),60)}
+ if(t==="intro"){
+  el.innerHTML=`<div class="card" style="text-align:center"><div class="mode">🌱 Ny fras · ${esc(it.c.e+" "+it.c.name)}</div><div class="prompt">${esc(it.sq)}${tag}</div><div style="font-size:20px">${esc(it.sv)}</div>${it.n?`<div class="note" style="margin-top:4px">${esc(it.n)}</div>`:""}<button class="spk listen" id="es" aria-label="Lyssna igen" style="margin-top:12px">🔊</button><div class="note" style="margin-top:8px">Lyssna, säg frasen högt och tryck sedan vidare.</div></div><button class="btn green" id="eg">Jag har lärt mig den →</button>`;
+  $("#es").onclick=()=>say(it.sq);auto();$("#eg").onclick=()=>done({ok:true});return}
+ if(t==="mc_sq"||t==="mc_sv"){const d=t==="mc_sq",f=d?"sv":"sq",O=opts4(it,f);
+  el.innerHTML=`<div class="card" style="text-align:center"><div class="mode">${d?"Vad betyder":"Hur säger man på albanska?"}</div><div class="prompt">${esc(d?it.sq:it.sv)}</div>${d?`<button class="spk" id="es" aria-label="Lyssna">🔊</button>`:""}</div>`+
+   O.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o[f])}</button>`).join("")+`<div id="fbw"></div>`;
+  if(d){$("#es").onclick=()=>say(it.sq);auto()}
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=O[+b.dataset.j]===it;
+   el.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(O[j]===it)x.classList.add("ok")});
+   if(ok)confetti(25,b.getBoundingClientRect().top);else{b.classList.add("bad");if(navigator.vibrate)navigator.vibrate(60)}
+   if(!d||!ok)auto();feedback(ok,{})});return}
+ const L=t==="listen";let hints=0;
+ el.innerHTML=`<div class="card" style="text-align:center"><div class="mode">${L?"🎧 Lyssna och skriv det du hör":"✍️ Skriv på albanska"}</div>${L?`<div style="display:flex;gap:14px;justify-content:center;align-items:center;margin:10px 0 4px"><button class="spk listen" id="es" aria-label="Lyssna">🔊</button><button class="spk" id="slow" aria-label="Lyssna långsamt" style="width:56px;height:56px">🐢</button></div>`:`<div class="prompt">${esc(it.sv)}</div>`}<div id="hn"></div></div>
+  <input class="inp" id="ti" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="sq" placeholder="Skriv här…" enterkeyhint="done" aria-label="Ditt svar">
+  <div class="keys"><button class="key" data-k="ë" aria-label="Skriv ë">ë</button><button class="key" data-k="ç" aria-label="Skriv ç">ç</button><button class="btn alt" id="hb" style="flex:1;padding:8px;font-size:16px">💡 Ledtråd</button></div>
+  <button class="btn" id="ck">Kontrollera</button><div id="fbw"></div>`;
+ const ti=$("#ti");
+ if(L){$("#es").onclick=()=>say(it.sq);$("#slow").onclick=()=>say(it.sq,.7);say(it.sq)}
+ el.querySelectorAll(".key").forEach(k=>k.onclick=()=>{const s=ti.selectionStart==null?ti.value.length:ti.selectionStart,e=ti.selectionEnd==null?s:ti.selectionEnd;ti.value=ti.value.slice(0,s)+k.dataset.k+ti.value.slice(e);ti.focus();ti.setSelectionRange(s+1,s+1)});
+ const check=reveal=>{if(ti.disabled)return;if(!reveal&&!ti.value.trim()){ti.focus();return}
+  ti.disabled=true;el.querySelectorAll(".key,#hb").forEach(x=>x.disabled=true);$("#ck").style.display="none";ti.blur();
+  if(reveal){auto();feedback(false,{hints:3});return}
+  const r=judge(ti.value,it);if(r.ok){ti.classList.add("good");confetti(25,ti.getBoundingClientRect().top)}else{ti.classList.add("wrong");if(navigator.vibrate)navigator.vibrate(60)}
+  auto();feedback(r.ok,r.ok?{msg:(hints?"Rätt med ledtråd 👍":r.msg),typed:r.show?ti.value:"",hints}:{typed:ti.value,override:true,hints})};
+ $("#hb").onclick=()=>{hints++;if(hints>=3){check(true);return}$("#hn").innerHTML=`<div class="hint">${esc(mask(it.sq,hints))}</div>`;if(hints==2)$("#hb").textContent="👀 Visa svaret"};
+ $("#ck").onclick=()=>check(false);ti.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check(false)}};
+ if(!L)setTimeout(()=>ti.focus(),80)}
+
+/* ---------- övningspass ---------- */
+let SS=null;
+function startSession(q,kind){if(!q.length){toast("Inget att öva just nu 🎉",3000);return}SS={q,i:0,kind,right:0,tot:0,nw:0,xp:0,graded:new Set()};S.tab="sesh";render()}
+function sesh(){if(!SS){S.tab="learn";return learn()}
+ if(SS.i>=SS.q.length)return seshEnd();
+ const e=SS.q[SS.i];
+ app.innerHTML=`<div class="sesh"><button class="x-b" id="sx" aria-label="Avsluta passet">✕</button><div class="pb"><i style="width:${100*SS.i/SS.q.length}%"></i></div><b>${SS.i+1}/${SS.q.length}</b></div><div id="exw"></div>`;
+ $("#sx").onclick=()=>{if(SS.i>0)seshEnd();else{SS=null;S.tab="learn";render()}};
+ exercise($("#exw"),e.it,e.t,r=>{
+  if(e.t==="intro"){learnNew(e.it);SS.nw++;addXP(3);SS.xp+=3;SS.q.splice(Math.min(SS.i+4,SS.q.length),0,{it:e.it,t:"mc_sq",chk:true})}
+  else{if(!e.retry){SS.tot++;if(r.ok)SS.right++}
+   if(!e.retry&&!e.chk&&!SS.graded.has(e.it.sq)){grade(e.it,r.ok,r.hints);SS.graded.add(e.it.sq)}
+   if(r.ok){const x=r.hints?Math.max(1,5-2*r.hints):5;addXP(x);SS.xp+=x}
+   else SS.q.splice(Math.min(SS.i+3,SS.q.length),0,{it:e.it,t:easier(e.t),retry:true})}
+  SS.i++;sesh();scrollTo(0,0)})}
+function seshEnd(){const s=SS;SS=null;const full=s.i>=s.q.length;
+ if(full){if(s.kind==="daily")P.done=today();addXP(10);s.xp+=10;confetti(150)}
+ S.tab="learn";nav();head();
+ app.innerHTML=`<div class="card" style="text-align:center"><div class="big-e">${full?"🎉":"👋"}</div><h2>${full?(s.kind==="daily"?"Dagens repetition klar!":"Passet klart!"):"Bra jobbat så långt!"}</h2>
+  <div class="stats">${s.tot?`<span>✅ ${s.right} av ${s.tot} rätt</span>`:""}${s.nw?`<span>🌱 ${s.nw} nya fraser</span>`:""}<span>⭐ +${s.xp} XP</span><span>📅 Imorgon: ${dueTomorrow()} att repetera</span></div>
+  <div class="note" style="margin-top:10px">Fraserna du missade kommer tillbaka imorgon. De du kan kommer glesare och glesare.</div></div>
+  <button class="btn" id="hm">Till startsidan</button>`;
+ $("#hm").onclick=()=>render();scrollTo(0,0)}
 
 /* ---------- navigering ---------- */
 let S={tab:"learn",cat:null};
 function nav(){const t=[["learn","📚","Lär"],["cards","🃏","Kort"],["quiz","🎯","Quiz"],["pron","🔤","Uttal"]];
  $("#nav").innerHTML=t.map(x=>`<button class="${S.tab==x[0]?"on":""}" data-t="${x[0]}"><span class="i">${x[1]}</span>${x[2]}</button>`).join("");
- $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cat=null;fc.q=[];qz.n=0;qz.score=0;render()})}
-function poolSel(){return `<select id="pool"><option value="all">🌍 Alla kategorier</option>${DATA.map(c=>`<option value="${c.id}" ${S.cat==c.id?"selected":""}>${c.e} ${c.name}</option>`).join("")}</select>`}
-function pool(){const v=$("#pool")?$("#pool").value:"all";S.cat=v=="all"?null:v;return all().filter(x=>!S.cat||x.c.id==S.cat)}
+ $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cat=null;SS=null;fc.q=[];qz.n=0;qz.score=0;render()})}
+function poolSel(){return `<select id="pool" aria-label="Kategori"><option value="all">🌍 Alla kategorier</option>${DATA.map(c=>`<option value="${c.id}" ${S.cat==c.id?"selected":""}>${c.e} ${c.name}</option>`).join("")}</select>`}
+function pool(){const v=$("#pool")?$("#pool").value:"all";S.cat=v=="all"?null:v;const seen=new Set();return all().filter(x=>(!S.cat||x.c.id==S.cat)&&!seen.has(x.sq)&&seen.add(x.sq))}
+const dotCls=it=>{const b=box(it);return b>=2?"k2":b==1?"k1":""};
+const pct=c=>Math.round(100*c.items.filter(it=>(P.srs[it[0]]||{}).b>=2).length/c.items.length);
+
+function wordOfDay(){const U=uniqItems(),early=DATA.slice(0,9).filter(c=>c.id!=="health").map(c=>c.id);
+ let L=U.filter(x=>early.includes(x.c.id)&&box(x)<2&&!/[!?…]/.test(x.sq));if(!L.length)L=U;
+ return L[Math.floor(Date.now()/864e5)%L.length]}
 
 function learn(){
  if(S.cat){const c=DATA.find(x=>x.id==S.cat);
   app.innerHTML=`<button class="back" id="bk">← Alla kategorier</button><h2>${c.e} ${c.name}</h2><div class="card">`+
-  c.items.map((it,i)=>`<div class="row"><span class="dot k${Math.min(2,P.known[key(c,i)]||0)}"></span><div class="x"><div class="sq">${esc(it[0])}${it[2]?`<span class="tag">${it[2]}</span>`:""}</div><div class="sv">${esc(it[1])}</div>${it[3]?`<div class="note">${esc(it[3])}</div>`:""}</div><button class="spk" data-s="${esc(it[0])}" aria-label="Lyssna">🔊</button></div>`).join("")+`</div><button class="btn green" id="go">🃏 Öva den här kategorin</button>`;
-  $("#bk").onclick=()=>{S.cat=null;render()};$("#go").onclick=()=>{S.tab="cards";fc.q=[];render()};
+  c.items.map(it=>{const x={sq:it[0]};return`<div class="row"><span class="dot ${dotCls(x)}"></span><div class="x"><div class="sq">${esc(it[0])}${it[2]?`<span class="tag">${it[2]}</span>`:""}</div><div class="sv">${esc(it[1])}</div>${it[3]?`<div class="note">${esc(it[3])}</div>`:""}</div><button class="spk" data-s="${esc(it[0])}" aria-label="Lyssna: ${esc(it[0])}">🔊</button></div>`}).join("")+
+  `<div class="note" style="margin-top:8px"><span class="dot k1" style="display:inline-block;vertical-align:middle"></span> övar på · <span class="dot k2" style="display:inline-block;vertical-align:middle"></span> kan</div></div><button class="btn green" id="go">🎯 Öva den här kategorin</button>`;
+  $("#bk").onclick=()=>{S.cat=null;render()};
+  $("#go").onclick=()=>{const p=todayPlan(c.id,6);let due=p.due;if(due.length+p.nw.length<8)due=due.concat(weakest(c.id,8-due.length-p.nw.length).filter(x=>!due.includes(x)));startSession(buildQueue(due,p.nw),"cat")};
   app.querySelectorAll(".spk").forEach(b=>b.onclick=()=>say(b.dataset.s));return}
- const A=all(),d=A[Math.floor((Date.now()/864e5))%A.length];
- app.innerHTML=`<div class="card hero"><div class="big-e">💡</div><div class="t"><small>DAGENS ORD</small><div class="w">${esc(d.sq)}</div><div>${esc(d.sv)}</div></div><button class="spk" id="dw">🔊</button></div>
- <div class="grid">`+DATA.map(c=>`<button class="tile" data-c="${c.id}" style="background:${col(c)}"><span class="e">${c.e}</span><b>${c.name}</b><small>${c.items.length} fraser</small><div class="bar"><i style="width:${pct(c)}%"></i></div></button>`).join("")+`</div>
+ const {due,nw}=todayPlan(),d=wordOfDay(),mins=Math.max(1,Math.round(due.length*.3+nw.length*.6));
+ const hero=due.length+nw.length?`<div class="card today"><div class="mode">📅 Dagens repetition</div><h3>${[due.length?due.length+" att repetera":"",nw.length?nw.length+" nya fraser":""].filter(Boolean).join(" · ")}</h3><div class="n">ca ${mins} min</div><button class="btn" id="st">▶ Starta</button></div>`
+  :`<div class="card today"><div class="mode">📅 Dagens repetition</div><h3>✅ Klart för idag!</h3><div class="n">Imorgon: ${dueTomorrow()} att repetera</div><div class="two"><button class="btn" id="mn">🌱 5 nya</button><button class="btn" id="mx">🔁 Öva extra</button></div></div>`;
+ app.innerHTML=hero+`<div class="card hero"><div class="big-e">💡</div><div class="t"><small>DAGENS ORD</small><div class="w">${esc(d.sq)}</div><div>${esc(d.sv)}</div></div><button class="spk" id="dw" aria-label="Lyssna på dagens ord">🔊</button></div>
+ <div class="grid">`+DATA.map(c=>`<button class="tile" data-c="${c.id}" style="background:${col(c)}"><span class="e">${c.e}</span><b>${c.name}</b><small>${c.items.length} fraser · ${pct(c)}% kan</small><div class="bar"><i style="width:${pct(c)}%"></i></div></button>`).join("")+`</div>
  <div class="card" style="margin-top:14px"><b>Kosovo-albanska 🇽🇰</b><div class="note" style="font-size:14px;margin-top:4px">${KSNOTE}</div><div class="note"><span class="tag" style="margin:0">KS</span> = vanlig kosovarisk vardagsform</div></div>
  <p class="warn">Innehållet är AI-genererat – låt gärna en modersmålstalare dubbelkolla uttryck och dialektformer.</p>`;
+ if($("#st"))$("#st").onclick=()=>startSession(buildQueue(due,nw),"daily");
+ if($("#mn"))$("#mn").onclick=()=>startSession(buildQueue([],todayPlan(null,5).nw),"extra");
+ if($("#mx"))$("#mx").onclick=()=>{const w=weakest(null,10);if(!w.length){toast("Lär dig några fraser först 🌱",3000);return}startSession(w.map(it=>({it,t:typeFor(it)})),"extra")};
  $("#dw").onclick=()=>say(d.sq);
  app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;render();scrollTo(0,0)})}
 
@@ -171,38 +321,27 @@ function cards(){
   if(fc.i>=fc.q.length){confetti(140);addXP(10);$("#fcw").innerHTML=`<div class="card" style="text-align:center"><div class="big-e">🎉</div><h2>Snyggt jobbat!</h2><div>Du gick igenom ${fc.q.length} kort · +10 XP</div></div><button class="btn" id="again2">Fler kort</button>`;$("#again2").onclick=()=>{fc.q=[];cards()};return}
   const it=fc.q[fc.i];
   $("#fcw").innerHTML=`<div class="qh"><span>Kort ${fc.i+1} av ${fc.q.length}</span><span>Tryck på kortet för att vända</span></div><div class="pb"><i style="width:${100*fc.i/fc.q.length}%"></i></div>
-  <div class="flip"><div class="face ${fc.flip?"back2 pop":"pop"}" id="fl"><div class="note" style="${fc.flip?"color:#fff;opacity:.8":""}">${fc.flip?"Svenska":"Albanska"}</div><div class="big">${fc.flip?esc(it.sv):esc(it.sq)}</div>${it.ks?`<span class="tag" style="margin-top:8px">KS</span>`:""}${fc.flip&&it.n?`<div class="note" style="color:#fff">${esc(it.n)}</div>`:""}</div></div>
-  <div class="two"><button class="btn alt" id="hard">🤔 Svårt</button><button class="spk" style="width:58px;height:58px;font-size:24px;align-self:center" id="sp">🔊</button><button class="btn green" id="got">😎 Kan den</button></div>`;
-  $("#fl").onclick=()=>{fc.flip=!fc.flip;if(!fc.flip)say(it.sq);draw()};
+  <div class="flip"><div class="face ${fc.flip?"back2 pop":"pop"}" id="fl" role="button" aria-label="Vänd kortet"><div class="note" style="${fc.flip?"color:#fff;opacity:.85":""}">${fc.flip?"Svenska":"Albanska"}</div><div class="big">${fc.flip?esc(it.sv):esc(it.sq)}</div>${it.ks?`<span class="tag" style="margin-top:8px">KS</span>`:""}${fc.flip&&it.n?`<div class="note" style="color:#fff">${esc(it.n)}</div>`:""}</div></div>
+  <div class="two"><button class="btn alt" id="hard">🤔 Svårt</button><button class="spk" style="width:58px;height:58px;font-size:24px;align-self:center;flex:none" id="sp" aria-label="Lyssna">🔊</button><button class="btn green" id="got">😎 Kan den</button></div>`;
+  if(!fc.flip&&P.auto)say(it.sq);
+  $("#fl").onclick=()=>{fc.flip=!fc.flip;draw()};
   $("#sp").onclick=()=>say(it.sq);
-  const k=key(it.c,it.i);
-  $("#got").onclick=()=>{P.known[k]=Math.min(2,(P.known[k]||0)+1);save();addXP(2);fc.i++;fc.flip=false;draw()};
-  $("#hard").onclick=()=>{P.known[k]=0;save();fc.q.push(it);fc.i++;fc.flip=false;draw()}}}
+  $("#got").onclick=()=>{grade(it,true,0);addXP(2);fc.i++;fc.flip=false;draw()};
+  $("#hard").onclick=()=>{grade(it,false,0);fc.q.push(it);fc.i++;fc.flip=false;draw()}}}
 
-let qz={n:0,score:0,combo:0};
+let qz={n:0,score:0};
 function quiz(){
  app.innerHTML=poolSel()+`<div id="qw"></div>`;
- $("#pool").onchange=()=>{qz.n=0;qz.score=0;qz.combo=0;quiz()};
+ $("#pool").onchange=()=>{qz.n=0;qz.score=0;quiz()};
  const p=pool();
- if(qz.n>=10){const em=qz.score>=9?"🏆":qz.score>=7?"🥳":qz.score>=5?"👍":"💪";if(qz.score>=5)confetti(160);addXP(qz.score>=9?20:10);
+ if(qz.n>=10){const em=qz.score>=9?"🏆":qz.score>=7?"🥳":qz.score>=5?"👍":"💪";if(qz.score>=5)confetti(160);addXP(10);
   $("#qw").innerHTML=`<div class="card" style="text-align:center"><div class="big-e">${em}</div><h2>${qz.score} av 10 rätt!</h2><div>${qz.score>=9?"Fantastiskt! 🇽🇰":qz.score>=7?"Mycket bra!":qz.score>=5?"Bra jobbat – fortsätt öva!":"Öva lite till, du klarar det!"}</div></div><button class="btn" id="re">Spela igen</button>`;
-  $("#re").onclick=()=>{qz.n=0;qz.score=0;qz.combo=0;quiz()};return}
+  $("#re").onclick=()=>{qz.n=0;qz.score=0;quiz()};return}
  if(p.length<4){$("#qw").innerHTML='<div class="card">Välj en större kategori.</div>';return}
- const it=p[Math.floor(Math.random()*p.length)],dir=Math.random()<.5;
- const wrong=p.filter(x=>x!==it&&x.sv!==it.sv&&x.sq!==it.sq).sort(()=>Math.random()-.5).slice(0,3);
- const opts=[it,...wrong].sort(()=>Math.random()-.5);
- $("#qw").innerHTML=`<div class="qh"><span>Fråga ${qz.n+1} av 10</span><span>✅ ${qz.score}${qz.combo>1?" · 🔥 x"+qz.combo:""}</span></div><div class="pb"><i style="width:${qz.n*10}%"></i></div>
- <div class="card" style="text-align:center"><div class="note">${dir?"Vad betyder":"Hur säger man"}</div><div class="big" style="font-size:28px;font-weight:700">${dir?esc(it.sq):esc(it.sv)}${dir?"":"?"}</div>${dir?`<button class="spk" id="qs" style="margin-top:8px">🔊</button>`:""}</div>`+
- opts.map((o,j)=>`<button class="opt" data-j="${j}">${dir?esc(o.sv):esc(o.sq)}</button>`).join("")+`<div id="nx"></div>`;
- if(dir){$("#qs").onclick=()=>say(it.sq);say(it.sq)}
- $("#qw").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-  const ok=opts[+b.dataset.j]===it;
-  $("#qw").querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(opts[j]===it)x.classList.add("ok")});
-  const k=key(it.c,it.i);
-  if(ok){qz.score++;qz.combo++;P.known[k]=Math.min(2,(P.known[k]||0)+1);addXP(5);confetti(qz.combo>2?60:25,b.getBoundingClientRect().top)}else{b.classList.add("bad");qz.combo=0;P.known[k]=0;if(navigator.vibrate)navigator.vibrate(60)}
-  save();if(!dir)say(it.sq);
-  $("#nx").innerHTML=`<button class="btn blue" style="margin-top:14px" id="n">${qz.n>=9?"Se resultat":"Nästa →"}</button>`;
-  $("#n").onclick=()=>{qz.n++;quiz();scrollTo(0,0)};$("#n").scrollIntoView({block:"nearest"})})}
+ const it=p[Math.floor(Math.random()*p.length)],T=["mc_sq","mc_sv","type"].concat(hasAud(it)?["listen"]:[]);
+ const t=box(it)>=2?T[1+Math.floor(Math.random()*(T.length-1))]:T[Math.floor(Math.random()*2)];
+ $("#qw").innerHTML=`<div class="qh"><span>Fråga ${qz.n+1} av 10</span><span>✅ ${qz.score}</span></div><div class="pb"><i style="width:${qz.n*10}%"></i></div><div id="exw"></div>`;
+ exercise($("#exw"),it,t,r=>{if(r.ok){qz.score++;addXP(r.hints?Math.max(1,5-2*r.hints):5)}grade(it,r.ok,r.hints);qz.n++;quiz();scrollTo(0,0)})}
 
 function pron(){
  app.innerHTML=`<h2>🔤 Uttal</h2><div class="card"><div class="note" style="font-size:14px;margin-bottom:6px">Albanska uttalas ungefär som det stavas. Betoningen ligger oftast på sista stavelsen.</div><table>${PRON.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>
@@ -211,14 +350,17 @@ function pron(){
 /* ---------- meny ---------- */
 function menu(){
  const sh=$("#sheet");$("#sin").innerHTML=`<h2 style="margin-top:0">☰ Meny</h2>
+ <div class="stats" style="justify-content:flex-start;margin-bottom:6px"><span>⭐ Nivå ${level()} · ${P.xp} XP</span><span>🔥 ${P.streak} dag${P.streak==1?"":"ar"}</span><span>🧊 ${P.freeze} frysdag${P.freeze==1?"":"ar"}</span></div>
  <div class="note">Version ${VER}${IN_APP?" · Android-app "+(SQ.version?SQ.version():""):""}</div>
  <button class="btn blue" id="mu">🔄 Sök efter uppdatering</button>
  ${IN_APP&&SQ.hasAlbanian?`<div class="note" style="margin-top:8px">Albansk röst: ${SQ.hasAlbanian()?"✅ installerad":"❌ saknas (närmaste röst används)"}</div>`:""}
+ <button class="btn alt" id="ma">🔊 Spela upp ljud automatiskt: <b>${P.auto?"På":"Av"}</b></button>
  <button class="btn alt" id="mr">🗑️ Nollställ framsteg</button><button class="btn alt" id="mc">Stäng</button>`;
  sh.style.display="flex";
  $("#mc").onclick=closeMenu;sh.onclick=e=>{if(e.target===sh)closeMenu()};
  $("#mu").onclick=()=>{closeMenu();checkUpdate(true)};
- $("#mr").onclick=()=>{if(confirm("Nollställa alla framsteg?")){P={known:{},xp:0,last:"",streak:0};save();closeMenu();head();render()}}}
+ $("#ma").onclick=()=>{P.auto=!P.auto;save();menu()};
+ $("#mr").onclick=()=>{if(confirm("Nollställa alla framsteg?")){P={known:{},xp:0,last:"",streak:0,srs:{},nd:{d:"",n:0},freeze:0,auto:P.auto,done:"",v:2};save();closeMenu();head();render()}}}
 function closeMenu(){$("#sheet").style.display="none"}
 $("#mb").onclick=menu;
 
@@ -240,10 +382,10 @@ setInterval(checkUpdate,30*60*1000);
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* ---------- bakåt (Android) ---------- */
-window.sqBack=()=>{if($("#sheet").style.display=="flex"){closeMenu();return true}if($("#intro")&&!$("#intro").classList.contains("off")){endIntro();return true}if(S.tab=="learn"&&S.cat){S.cat=null;render();return true}if(S.tab!="learn"){S.tab="learn";S.cat=null;render();return true}return false};
+window.sqBack=()=>{if($("#sheet").style.display=="flex"){closeMenu();return true}if(S.tab=="sesh"&&$("#sx")){$("#sx").click();return true}if($("#intro")&&!$("#intro").classList.contains("off")){endIntro();return true}if(S.tab=="learn"&&S.cat){S.cat=null;render();return true}if(S.tab!="learn"){S.tab="learn";S.cat=null;render();return true}return false};
 
 /* ---------- start ---------- */
-function render(){nav();head();({learn,cards,quiz,pron})[S.tab]();scrollTo(0,0)}
+function render(){nav();head();({learn,cards,quiz,pron,sesh})[S.tab]();scrollTo(0,0)}
 function endIntro(){const i=$("#intro");i.classList.add("off");setTimeout(()=>i.remove(),600)}
 const skipIntro=/[?&]u=/.test(location.search);
 if(skipIntro)$("#intro").remove();else{$("#intro span").style.display="block";$("#intro").onclick=endIntro;setTimeout(endIntro,3200)}
