@@ -1,0 +1,14 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+444 fraser, 444 att läsa in
+Loading weights:   0%|          | 0/762 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 448/762 [00:00<00:00, 4465.98it/s]Loading weights: 100%|██████████| 762/762 [00:00<00:00, 4418.86it/s]
+Tecken som modellen saknar: !,?w
+  50/444  (26 s)  senast: 'Prit pak' – 1.5 s
+  100/444  (43 s)  senast: 'tetëmbëdhjetë' – 1.8 s
+  150/444  (63 s)  senast: 'familja' – 1.1 s
+  200/444  (90 s)  senast: 'Kam punuar sot' – 2.0 s
+  250/444  (116 s)  senast: 'Menynë, ju lutem' – 1.8 s
+  300/444  (141 s)  senast: 'drejt' – 1.1 s
+  350/444  (166 s)  senast: 'Jam i lumtur' – 1.9 s
+  400/444  (187 s)  senast: 'i ri' – 1.0 s
+  444/444  (205 s)  senast: 'Çka po bon?' – 1.5 s
+Klar: 444 ljudfiler, 4.1 MB
