@@ -145,9 +145,14 @@ function mapHtml(q, pins = [], cls = '') {
 }
 // Tryck på kartan = sätt nål (dra = scrolla). cb({lat, lon})
 function bindMapTap(box, q, cb) {
-  const M = MAPS[q.map]; let down = null;
-  box.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+  const M = MAPS[q.map]; let down = null, fingers = 0, multi = false;
+  box.addEventListener('pointerdown', e => { fingers++; if (fingers > 1) multi = true; down = { x: e.clientX, y: e.clientY }; });
+  const lift = () => { fingers = Math.max(0, fingers - 1); };
+  box.addEventListener('pointercancel', () => { lift(); down = null; });
   box.addEventListener('pointerup', e => {
+    lift();
+    // Två fingrar (nypzoom) eller en zoomning som pågår ska inte sätta någon nål
+    if (multi || box.dataset.pinch) { if (!fingers) multi = false; down = null; return; }
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { down = null; return; }
     down = null; const r = box.getBoundingClientRect();
     const fx = clamp((e.clientX - r.left) / r.width, 0, 1), fy = clamp((e.clientY - r.top) / r.height, 0, 1);
@@ -158,7 +163,51 @@ function bindMapTap(box, q, cb) {
     cb(ll);
   });
 }
+// Zoom på kartan: knappar (+ / − / ⟲), nyp med två fingrar, Ctrl+hjul eller dubbelklick med mus
+const MAP_ZMAX = 6;
+function enableMapZoom(scroller) {
+  if (!scroller || scroller.dataset.zoom) return; scroller.dataset.zoom = '1';
+  const box = scroller.querySelector('.mapbox'); if (!box) return;
+  const wrap = document.createElement('div'); wrap.className = 'mapzoom';
+  scroller.parentNode.insertBefore(wrap, scroller); wrap.appendChild(scroller);
+  const ui = document.createElement('div'); ui.className = 'mz-btns';
+  ui.innerHTML = '<button type="button" class="mz" data-mz="in" aria-label="Zooma in">+</button><button type="button" class="mz" data-mz="out" aria-label="Zooma ut">−</button><button type="button" class="mz mz-r" data-mz="reset" aria-label="Visa hela kartan" hidden>⟲</button><span class="mz-lvl" hidden></span>';
+  wrap.appendChild(ui);
+  let z = 1, baseH = 0;
+  const lvl = ui.querySelector('.mz-lvl'), rst = ui.querySelector('.mz-r');
+  const set = (nz, cx, cy) => {
+    nz = clamp(nz, 1, MAP_ZMAX); if (Math.abs(nz - z) < 0.001) return;
+    if (!baseH) { baseH = box.offsetHeight; scroller.style.maxHeight = scroller.offsetHeight + 'px'; }
+    const sr = scroller.getBoundingClientRect();
+    if (cx == null) { cx = sr.left + sr.width / 2; cy = sr.top + sr.height / 2; }
+    const b0 = box.getBoundingClientRect(), px = (cx - b0.left) / b0.width, py = (cy - b0.top) / b0.height;
+    z = nz; box.style.height = (baseH * z).toFixed(1) + 'px'; box.style.maxHeight = 'none';
+    const b1 = box.getBoundingClientRect();
+    scroller.scrollLeft += b1.left + px * b1.width - cx; scroller.scrollTop += b1.top + py * b1.height - cy;
+    wrap.classList.toggle('zoomed', z > 1.01); rst.hidden = lvl.hidden = z <= 1.01; lvl.textContent = (Math.round(z * 10) / 10) + '×';
+  };
+  ui.addEventListener('click', e => {
+    const b = e.target.closest('[data-mz]'); if (!b) return; e.preventDefault();
+    const k = b.dataset.mz; set(k === 'in' ? z * 1.6 : k === 'out' ? z / 1.6 : 1);
+  });
+  // Nyp med två fingrar
+  let pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  scroller.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch = { d: dist(e.touches), z, m: mid(e.touches) }; box.dataset.pinch = '1'; } }, { passive: true });
+  scroller.addEventListener('touchmove', e => {
+    if (!pinch || e.touches.length !== 2) return; e.preventDefault();
+    const m = mid(e.touches);
+    scroller.scrollLeft -= m[0] - pinch.m[0]; scroller.scrollTop -= m[1] - pinch.m[1]; pinch.m = m;
+    set(pinch.z * dist(e.touches) / pinch.d, m[0], m[1]);
+  }, { passive: false });
+  scroller.addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; setTimeout(() => delete box.dataset.pinch, 250); } });
+  // Mus: Ctrl/⌘ + hjul eller dubbelklick
+  scroller.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); set(z * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }, { passive: false });
+  scroller.addEventListener('dblclick', e => { e.preventDefault(); set(z >= MAP_ZMAX - 0.01 ? 1 : z * 2, e.clientX, e.clientY); });
+}
 function centerMapScroll(scroller, q) {
+  enableMapZoom(scroller);
   const box = scroller.querySelector('.mapbox'); if (!box) return;
   const M = MAPS[q.map], cx = q.map === 'world' ? mapPos(M, 30, 15).x / 100 : 0.5;
   requestAnimationFrame(() => { scroller.scrollLeft = Math.max(0, box.offsetWidth * cx - scroller.clientWidth / 2); });
@@ -516,6 +565,20 @@ const THEMES = [
   { id: '2pac', e: '👑', n: '2Pac', d: 'Låtar, album och livet för Tupac Shakur.' },
   { id: 'jul', e: '🎄', n: 'Julmusik', d: 'Julklassiker att lyssna på och frågor om julens låtar – svenska och internationella.' },
 ];
+// Tema-quiz utan musik (frågorna i bank-teman.js)
+const QUIZ_THEMES = [
+  { id: 'kosovo', e: '🇽🇰', n: 'Kosovo & Albanien', d: 'Städer, flaggor, Skanderbeg, språket, maten och kända kosovoalbaner.' },
+  { id: 'fotboll', e: '⚽', n: 'Fotboll', d: 'VM, EM, Champions League, Zlatan, Messi och fotbollens regler.' },
+  { id: 'rymden', e: '🚀', n: 'Rymden', d: 'Planeter, månlandningen, astronauter och stjärnor.' },
+  { id: 'djur', e: '🐾', n: 'Djurens värld', d: 'Rekorddjur, djurungar, svenska djur och konstiga fakta.' },
+  { id: 'kroppen', e: '🫀', n: 'Kroppen', d: 'Skelett, organ, blod, sinnen och hur kroppen fungerar.' },
+  { id: 'matvarld', e: '🍝', n: 'Mat från hela världen', d: 'Rätter från olika länder, kryddor och svenska mattraditioner.' },
+  { id: 'filmtema', e: '🎬', n: 'Film & tecknat', d: 'Disney, Pixar, Harry Potter, superhjältar och svenska barnklassiker.' },
+  { id: 'spel', e: '🎮', n: 'Datorspel', d: 'Minecraft, Mario, Pokémon, Fortnite och spelhistoria.' },
+  { id: 'historia', e: '🏛️', n: 'Historia', d: 'Från pyramiderna och vikingarna till Berlinmurens fall.' },
+  { id: 'uppfinningar', e: '💡', n: 'Uppfinningar & teknik', d: 'Vem uppfann vad? Svenska uppfinningar, datorer och internet.' },
+];
+const ALL_THEMES = () => [...THEMES, ...QUIZ_THEMES];
 const TPAC_ALBUMS = ['All Eyez On Me', 'Me Against The World', 'Strictly 4 My N.I.G.G.A.Z...', '2Pacalypse Now', 'The Don Killuminati: The 7 Day Theory', 'R U Still Down? [Remember Me]', 'Until The End Of Time', 'Loyal To The Game', 'Better Dayz'];
 function themePool(id) {
   const T = window.QK_THEME_SONGS || {}, bl = blockedIds();
@@ -529,7 +592,7 @@ function themeCount(id) {
   return { songs, facts, total: songs + facts };
 }
 function buildThemeQuiz(id, count = THEME_COUNT) {
-  const th = THEMES.find(t => t.id === id); if (!th) return null;
+  const th = ALL_THEMES().find(t => t.id === id); if (!th) return null;
   const used = new Set(store.get('used', [])), o = { age: 'f', time: 'auto' };
   const songs = themePool(id), oneArtist = id === '2pac';
   // Låtfrågor: en variant per låt (artist, titel, år eller album) – oanvända varianter först
@@ -1131,6 +1194,9 @@ function renderHome() {
       <button class="home-card host solo-card" id="goSolo">
         <span class="hc-ico">🎯</span><b>Spela själv</b><small>Enspelarläge – frågor och svar på den här skärmen. Slå ditt rekord!</small>
       </button>
+      <button class="home-card host duel-home" id="goDuel">
+        <span class="hc-ico">⚔️</span><b>Utmana en kompis</b><small>På distans – spela ett quiz och skicka en länk. Kompisen får samma frågor när den vill.</small>
+      </button>
       <form class="home-card joincard" id="joinForm">
         <span class="hc-ico">📱</span><b>Gå med i ett spel</b>
         <input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="PIN-kod" aria-label="PIN-kod">
@@ -1143,6 +1209,7 @@ function renderHome() {
   </div>`, 'scr-home');
   $('#goHost').onclick = () => renderSetup('gen', 'host');
   $('#goSolo').onclick = () => renderSetup('gen', 'solo');
+  $('#goDuel').onclick = () => renderSetup('pre', 'duel');
   $('#goEdit').onclick = () => Editor.list();
   $('#goStats').onclick = () => renderStats();
   $('#joinForm').onsubmit = e => { e.preventDefault(); const pin = $('#pinIn').value.replace(/\D/g, ''); if (pin.length !== 6) { toast('PIN-koden har 6 siffror'); return; } renderJoin(pin); };
@@ -1151,9 +1218,9 @@ function renderHome() {
 let setupState = store.get('setup', { age: 'f', cats: Object.keys(CATS).filter(c => c !== 'spotify').concat('spotify'), count: 10, diff: 'mix', time: 'auto' });
 let setupMode = 'host';
 function renderSetup(tab = 'gen', mode = setupMode) {
-  setupMode = mode; const solo = mode === 'solo';
+  setupMode = mode; const duel = mode === 'duel', solo = mode === 'solo' || duel;
   const s = setupState; const keep = !solo && Host.isOpen();
-  const go = (quiz, extra = {}) => solo ? Solo.start(quiz, extra) : Host.open(quiz, extra);
+  const go = (quiz, extra = {}) => solo ? Solo.start(quiz, { ...extra, makeDuel: duel }) : Host.open(quiz, extra);
   const chip = (on, attrs, label) => `<button class="chip ${on ? 'on' : ''}" ${attrs}>${label}</button>`;
   const tabs = `<div class="tabs">${[['gen', '✨ Skapa quiz'], ['pre', '📦 Färdiga quiz'], ['mine', '✏️ Mina quiz']].map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
   let body = '';
@@ -1171,6 +1238,9 @@ function renderSetup(tab = 'gen', mode = setupMode) {
     <div class="setup-go"><span class="match">${n} frågor matchar${s.cats.some(c => MUSIC_CATS.has(c)) ? ' (inkl. musikfrågor)' : ''}${n && n < s.count ? ` – quizet blir ${n} frågor` : ''}</span><button class="btn primary big" id="createBtn" ${n ? '' : 'disabled'}>${solo ? 'Starta ▶' : keep ? 'Byt till det här quizet ▶' : 'Skapa spelrum ▶'}</button></div>`;
   } else if (tab === 'pre') {
     body = `<div class="presets">${PRESETS.map(p => `<button class="preset" data-pre="${p.id}"><span class="pe">${p.e}</span><b>${esc(p.n)}</b><small>${esc(p.d)}</small><span class="pmeta">${p.o.count} frågor</span></button>`).join('')}</div>
+      <h3 class="pre-head">🧩 Tema-quiz</h3>
+      <p class="muted small pre-sub">Ett ämne, ${THEME_COUNT} frågor – alla åldrar.</p>
+      <div class="presets">${QUIZ_THEMES.map(t => { const c = themeCount(t.id); return `<button class="preset theme" data-theme="${t.id}"><span class="pe">${t.e}</span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="pmeta">${Math.min(THEME_COUNT, c.total)} frågor</span></button>`; }).join('')}</div>
       <h3 class="pre-head">🎵 Musikquiz med tema</h3>
       <p class="muted small pre-sub">${THEME_COUNT} frågor per omgång – nya frågor varje gång tills alla har kommit.</p>
       <div class="presets">${THEMES.map(t => { const c = themeCount(t.id); return `<button class="preset theme" data-theme="${t.id}"><span class="pe">${t.e}</span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="pmeta">${THEME_COUNT} frågor${c.songs ? ` · ${fmt(c.total)} i potten` : ''}</span></button>`; }).join('')}</div>`;
@@ -1180,7 +1250,7 @@ function renderSetup(tab = 'gen', mode = setupMode) {
       <p class="center"><button class="btn ghost" id="toEditor">✏️ Redigera mina quiz</button></p>`
       : `<div class="empty"><p>Du har inga egna quiz ännu.</p><button class="btn primary" id="toEditor">✏️ Skapa ett eget quiz</button></div>`;
   }
-  setScreen(`<div class="setup"><header class="bar"><button class="btn icon ghost" id="back" aria-label="Tillbaka">←</button><h2>${solo ? '🎯 Spela själv' : keep ? 'Välj nytt quiz' : 'Starta ett quiz'}</h2><span></span></header>${tabs}<div class="setup-body">${body}</div></div>`, 'scr-setup');
+  setScreen(`<div class="setup"><header class="bar"><button class="btn icon ghost" id="back" aria-label="Tillbaka">←</button><h2>${duel ? '⚔️ Utmana en kompis' : solo ? '🎯 Spela själv' : keep ? 'Välj nytt quiz' : 'Starta ett quiz'}</h2><span></span></header>${duel ? '<p class="duel-hint">Välj ett quiz och spela det först. Sedan får du en länk att skicka – kompisen får exakt samma frågor och ser direkt vem som vann.</p>' : ''}${tabs}<div class="setup-body">${body}</div></div>`, 'scr-setup');
   $('#back').onclick = () => keep ? Host.toLobby(true) : renderHome();
   $$('[data-tab]').forEach(b => b.onclick = () => renderSetup(b.dataset.tab, mode));
   const save = () => { store.set('setup', setupState); renderSetup('gen', mode); };
@@ -1570,8 +1640,8 @@ const Solo = {
   t: null, tickT: null, cdT: null, qStart: 0, deadline: 0, lastSecond: null,
   start(quiz, extra = {}) {
     this.stop(); confetti.stop(); if (Host.phase !== 'idle') Host.close();
-    Object.assign(this, { quiz, qi: -1, score: 0, streak: 0, bestStreak: 0, right: 0, log: [], tts: !!extra.tts || quiz.age === '0', jokers: { fifty: true, time: true } });
-    const n = quiz.questions.length; this.doubleQi = n >= 4 ? Math.floor(n / 2) + Math.floor(Math.random() * (n - Math.floor(n / 2))) : -1;
+    Object.assign(this, { quiz, qi: -1, score: 0, streak: 0, bestStreak: 0, right: 0, log: [], tts: !!extra.tts || quiz.age === '0', jokers: { fifty: true, time: true }, duel: extra.duel || null, makeDuel: !!extra.makeDuel, me: extra.me || this.me || null });
+    const n = quiz.questions.length; this.doubleQi = typeof extra.dq === 'number' ? extra.dq : n >= 4 ? Math.floor(n / 2) + Math.floor(Math.random() * (n - Math.floor(n / 2))) : -1;
     Sound.ensure(); keepAwake();
     const m = quiz.questions.find(q => q.type === 'music' && q.track); if (m) Sp.preload(m.track);
     this.next();
@@ -1643,13 +1713,14 @@ const Solo = {
   },
   finish() {
     this.stop(); Sp.stop(); Speech.stop(); Bgm.stop(); this.phase = 'end';
+    if (this.duel) return renderDuelEnd();
     const best = store.get('soloBest', {}), k = this.quiz.title, prev = best[k] || 0, rec = this.score > prev && this.score > 0;
     if (rec) { best[k] = this.score; store.set('soloBest', best); }
     renderSoloEnd(prev, rec);
     const n = this.quiz.questions.length;
     if (rec || this.right / n >= 0.7) { Sound.fanfare(); setTimeout(() => confetti(3500), 700); }
   },
-  again() { const g = this.quiz.gen; this.start(g ? buildQuiz({ ...g }) : { ...this.quiz, questions: shuffle(this.quiz.questions) }, { tts: this.tts }); },
+  again() { const g = this.quiz.gen; this.start(g ? buildQuiz({ ...g }) : { ...this.quiz, questions: shuffle(this.quiz.questions) }, { tts: this.tts, makeDuel: this.makeDuel }); },
 };
 function soloTop(q) {
   const S = Solo, cat = CATS[q.cat] || { e: '📝', n: 'Eget quiz' };
@@ -1659,7 +1730,7 @@ function soloTop(q) {
 }
 function bindSoloQuit() {
   $('#soloQuit').onclick = async () => {
-    if (await confirmDlg('Avsluta quizet?', 'Avsluta')) { Solo.quit(); renderSetup('gen', 'solo'); }
+    if (await confirmDlg('Avsluta quizet?', 'Avsluta')) { const dl = Solo.duel, md = Solo.makeDuel; Solo.quit(); if (dl) renderHome(); else renderSetup('gen', md ? 'duel' : 'solo'); }
   };
 }
 function renderSoloReady(q, ms) {
@@ -1702,7 +1773,7 @@ function renderSoloQuestion(q, res) {
     : `<form class="solo-special" id="spForm">${sliderHtml(q)}<button class="btn primary big" type="submit">Svara ✓</button></form>`;
   if (q.type === 'map') {
     const pins = reveal ? [...(res.a ? [{ lat: res.a.lat, lon: res.a.lon, cls: 'guess', label: '🙂' }] : []), { lat: q.lat, lon: q.lon, cls: 'answer', label: '⭐' }] : [];
-    input = `<form class="solo-special map-in" id="spForm"><div class="mapscroll map-${q.map}">${mapHtml(q, pins)}</div>${reveal ? `<div class="map-answer">📍 <b>${esc(q.place)}</b></div>` : '<p class="muted small center">Tryck på kartan där du tror att det ligger. Dra för att flytta kartan.</p><button class="btn primary big" type="submit" disabled>Svara ✓</button>'}</form>`;
+    input = `<form class="solo-special map-in" id="spForm"><div class="mapscroll map-${q.map}">${mapHtml(q, pins)}</div>${reveal ? `<div class="map-answer">📍 <b>${esc(q.place)}</b></div>` : '<p class="muted small center">Tryck på kartan där du tror att det ligger. Dra för att flytta – nyp eller tryck + för att zooma.</p><button class="btn primary big" type="submit" disabled>Svara ✓</button>'}</form>`;
   }
   setScreen(`<div class="solo ${reveal ? 'revealed' : ''} ${q.type === 'music' ? 'is-music' : ''}">${soloTop(q)}
     <div class="solo-timer"><div class="p-timer"><i id="sBar" style="transform:scaleX(${reveal ? 0 : clamp((S.deadline - Date.now()) / (q.time * 1000), 0, 1)})"></i></div><span id="sSec">${reveal ? '' : Math.ceil(Math.max(0, S.deadline - Date.now()) / 1000)}</span></div>
@@ -1737,12 +1808,144 @@ function renderSoloEnd(prev, rec) {
     <div class="solo-stats"><div><b>${S.right}/${n}</b><small>rätt</small></div><div><b>${fmt(S.score)}</b><small>poäng</small></div><div><b>🔥 ${S.bestStreak}</b><small>bästa svit</small></div></div>
     ${rec ? '<p class="solo-rec">🎉 Nytt rekord!</p>' : prev ? `<p class="muted">Ditt rekord: ${fmt(prev)} p</p>` : ''}
     ${wrong.length ? `<details class="solo-review"><summary>Se rätt svar på dina missar (${wrong.length})</summary><ol>${wrong.map(r => `<li><span>${esc(r.text)}</span><b>${esc(r.right)}</b></li>`).join('')}</ol></details>` : ''}
-    <div class="row center"><button class="btn primary big" id="again">🔁 Spela igen</button><button class="btn ghost" id="other">Välj annat quiz</button><button class="btn ghost" id="home">Startsidan</button></div>
+    ${S.makeDuel ? `<div class="row center"><button class="btn primary big" id="duelSend">⚔️ Skicka utmaningen till en kompis</button></div><p class="muted small">Kompisen får samma ${n} frågor och ser direkt vem som vann.</p>` : ''}
+    <div class="row center"><button class="btn ${S.makeDuel ? 'ghost' : 'primary big'}" id="again">🔁 Spela igen</button>${S.makeDuel ? '' : '<button class="btn ghost" id="duelSend">⚔️ Utmana en kompis med samma frågor</button>'}<button class="btn ghost" id="other">Välj annat quiz</button><button class="btn ghost" id="home">Startsidan</button></div>
   </div>`, 'scr-solo');
   $('#again').onclick = () => Solo.again();
-  $('#other').onclick = () => { Solo.quit(); renderSetup('gen', 'solo'); };
+  $('#duelSend').onclick = () => sendChallenge();
+  $('#other').onclick = () => { Solo.quit(); renderSetup('gen', S.makeDuel ? 'duel' : 'solo'); };
   $('#home').onclick = () => renderHome();
 }
+
+// ═════════════════════════ UTMANING PÅ DISTANS ═════════════════════════
+// Du spelar ett quiz själv och skickar en länk. Kompisen får exakt samma frågor (och samma dubbelpoängsfråga),
+// spelar när den vill och ser direkt vem som vann. Kompisen kan skicka tillbaka resultatet med en kort länk.
+// Allt ligger i länken (komprimerat) – ingen server behövs.
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function streamBytes(bytes, stream) { const r = new Blob([bytes]).stream().pipeThrough(stream); return new Uint8Array(await new Response(r).arrayBuffer()); }
+async function packDuel(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream) { try { return 'z' + b64u(await streamBytes(raw, new CompressionStream('deflate-raw'))); } catch {} }
+  return 'j' + b64u(raw);
+}
+async function unpackDuel(code) {
+  const kind = code[0], bytes = unb64u(code.slice(1));
+  const raw = kind === 'z' ? await streamBytes(bytes, new DecompressionStream('deflate-raw')) : bytes;
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+const duelUrl = (key, code) => `${location.origin}${location.pathname}#${key}=${code}`;
+const duelMe = () => store.get('me', { name: '', avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)] });
+const duelPlayer = S => ({ n: S.me.name, e: S.me.avatar, s: S.score, r: S.right, x: S.log.map(l => l.pts), k: S.log.map(l => l.ok ? 1 : 0).join('') });
+const duelQText = q => q.type === 'music' && q.track && q.track.t ? `🎧 ${q.track.t} – ${q.track.ar}` : q.text;
+function cleanQ(q) { const o = {}; for (const [k, v] of Object.entries(q)) if (k !== 'band' && v !== undefined && v !== null) o[k] = v; return o; }
+// Fråga efter namn och figur (sparas som på "Gå med")
+async function askMe(title) {
+  const me = duelMe(); let av = me.avatar || AVATARS[0];
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="modal-box duel-me"><h3>${esc(title)}</h3><label class="lbl">Ditt namn<input id="dmName" maxlength="16" value="${esc(me.name || '')}" placeholder="t.ex. Leah" autocomplete="nickname"></label>
+    <div class="avatars small">${AVATARS.map(a => `<button type="button" class="avb ${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
+    <div class="modal-btns"><button class="btn ghost" data-x>Avbryt</button><button class="btn primary" data-ok>Fortsätt ▶</button></div></div>`;
+  document.body.appendChild(d);
+  const inp = d.querySelector('#dmName'); setTimeout(() => inp.focus(), 50);
+  return new Promise(res => {
+    d.addEventListener('click', e => {
+      const a = e.target.closest('[data-av]'); if (a) { av = a.dataset.av; d.querySelectorAll('.avb').forEach(b => b.classList.toggle('on', b === a)); return; }
+      if (e.target.closest('[data-x]')) { d.remove(); res(null); return; }
+      if (e.target.closest('[data-ok]')) {
+        const name = inp.value.trim().slice(0, 16); if (!name) { toast('Skriv ditt namn'); inp.focus(); return; }
+        const m = { name, avatar: av }; store.set('me', m); d.remove(); res(m);
+      }
+    });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') d.querySelector('[data-ok]').click(); });
+  });
+}
+async function shareLink(url, text, title = 'Quiz Champions') {
+  if (navigator.share) { try { await navigator.share({ title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  let copied = false; try { await navigator.clipboard.writeText(`${text}\n${url}`); copied = true; } catch {}
+  const msg = encodeURIComponent(`${text}\n${url}`);
+  dialog(`<h3>📨 Skicka länken</h3><p>${copied ? 'Länken är kopierad – klistra in den i ett meddelande till kompisen.' : 'Kopiera länken och skicka den till kompisen:'}</p>
+    <textarea class="ta" rows="4" readonly onclick="this.select()">${esc(url)}</textarea>
+    <p class="row center"><a class="btn ghost small" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost small" href="sms:?&body=${msg}">SMS</a><a class="btn ghost small" href="mailto:?subject=${encodeURIComponent(title)}&body=${msg}">E-post</a></p>`,
+    [{ label: 'Klar', value: 1, cls: 'primary' }]);
+}
+// Skapa en utmaning av quizet som just spelats i enspelarläget
+async function sendChallenge() {
+  const S = Solo; if (!S.quiz || !S.log.length) return;
+  const me = S.me && S.me.name ? S.me : await askMe('⚔️ Vem utmanar?'); if (!me) return;
+  S.me = me;
+  const id = uid(), p = duelPlayer(S), qs = S.quiz.questions.map(cleanQ);
+  const code = await packDuel({ v: 1, id, t: S.quiz.title, age: S.quiz.age, dq: S.doubleQi, qs, p: [p] });
+  const sent = store.get('duels', []).filter(x => x.id !== id);
+  sent.unshift({ id, t: S.quiz.title, at: Date.now(), me: p, qs: S.quiz.questions.map(q => [duelQText(q), answerText(q)]) });
+  store.set('duels', sent.slice(0, 30));
+  await shareLink(duelUrl('utmaning', code), `⚔️ ${me.avatar} ${me.name} utmanar dig i Quiz Champions! ${S.quiz.title} – ${S.quiz.questions.length} frågor. Jag fick ${fmt(S.score)} poäng. Kan du slå det?`);
+}
+// Kompisen öppnar länken
+function renderDuelIntro(d) {
+  const a = d.p[0], n = d.qs.length, music = d.qs.some(q => q.type === 'music');
+  setScreen(`<div class="solo-end duel-intro">
+    <div class="duel-vs-ico">⚔️</div>
+    <h1 class="win-title">Du är utmanad!</h1>
+    <div class="duel-card big"><span class="duel-av">${esc(a.e)}</span><b>${esc(a.n)}</b><small>utmanar dig i</small><b class="duel-quiz">${esc(d.t)}</b></div>
+    <div class="solo-stats"><div><b>${n}</b><small>frågor</small></div><div><b>${fmt(a.s)}</b><small>poäng att slå</small></div><div><b>${a.r}/${n}</b><small>rätt</small></div></div>
+    <p class="muted small">Du får exakt samma frågor${music ? ' – musikfrågorna spelas via Spotify' : ''}. Svara snabbt för mer poäng!</p>
+    <div class="row center"><button class="btn primary big" id="duelGo">Anta utmaningen ▶</button><button class="btn ghost" id="home">Startsidan</button></div>
+  </div>`, 'scr-solo');
+  $('#home').onclick = () => renderHome();
+  $('#duelGo').onclick = async () => {
+    const me = await askMe('Vem antar utmaningen?'); if (!me) return;
+    Solo.start({ title: d.t, age: d.age || 'f', questions: d.qs }, { duel: d, me, dq: d.dq });
+  };
+}
+// Jämförelse efter matchen (både för kompisen och när resultatet skickats tillbaka)
+function duelCompareHtml(t, a, b, rows) {
+  const win = a.s === b.s ? 0 : a.s > b.s ? 1 : 2;
+  const card = (p, i) => `<div class="duel-card ${win === i ? 'win' : win ? 'lose' : ''}">${win === i ? '<span class="duel-crown">👑</span>' : ''}<span class="duel-av">${esc(p.e)}</span><b>${esc(p.n)}</b><span class="duel-pts">${fmt(p.s)}</span><small>${p.r} rätt</small></div>`;
+  const n = Math.max(String(a.k || '').length, String(b.k || '').length);
+  const list = n ? `<details class="solo-review duel-rows" open><summary>Fråga för fråga</summary><ol>${Array.from({ length: n }, (_, i) => {
+    const ka = (a.k || '')[i] === '1', kb = (b.k || '')[i] === '1', r = rows && rows[i];
+    return `<li><span>${r ? esc(r[0]) : `Fråga ${i + 1}`}${r ? `<small>Rätt: ${esc(r[1])}</small>` : ''}</span><em class="${ka ? 'ok' : 'no'}">${ka ? '✓' : '✗'} ${fmt((a.x || [])[i] || 0)}</em><em class="${kb ? 'ok' : 'no'}">${kb ? '✓' : '✗'} ${fmt((b.x || [])[i] || 0)}</em></li>`;
+  }).join('')}</ol><p class="duel-legend"><span>${esc(a.e)} ${esc(a.n)}</span><span>${esc(b.e)} ${esc(b.n)}</span></p></details>` : '';
+  return `<h1 class="win-title">${win ? `${esc((win === 1 ? a : b).n)} vann!` : 'Oavgjort!'}</h1><p class="muted">${esc(t)}</p>
+    <div class="duel-vs">${card(a, 1)}<span class="duel-x">VS</span>${card(b, 2)}</div>${list}`;
+}
+function renderDuelEnd() {
+  const S = Solo, d = S.duel, a = d.p[0], b = duelPlayer(S), rows = S.quiz.questions.map(q => [duelQText(q), answerText(q)]);
+  const iWon = b.s > a.s;
+  setScreen(`<div class="solo-end duel-end">${duelCompareHtml(d.t, a, b, rows)}
+    <div class="row center"><button class="btn primary big" id="duelBack">📨 Skicka resultatet till ${esc(a.n)}</button></div>
+    <div class="row center"><button class="btn ghost" id="duelRev">⚔️ Utmana tillbaka</button><button class="btn ghost" id="home">Startsidan</button></div>
+  </div>`, 'scr-solo');
+  if (iWon) { Sound.fanfare(); setTimeout(() => confetti(3500), 600); }
+  $('#home').onclick = () => renderHome();
+  $('#duelRev').onclick = () => renderSetup('pre', 'duel');
+  $('#duelBack').onclick = async () => {
+    const code = await packDuel({ v: 1, res: 1, id: d.id, t: d.t, p: [a, b] });
+    await shareLink(duelUrl('resultat', code), `${iWon ? '😎 Jag vann' : b.s === a.s ? '🤝 Oavgjort' : '😅 Du vann'}! ${b.e} ${b.n}: ${fmt(b.s)} p mot ${a.e} ${a.n}: ${fmt(a.s)} p i ${d.t}.`);
+  };
+}
+function renderDuelResult(d) {
+  const [a, b] = d.p, mine = store.get('duels', []).find(x => x.id === d.id);
+  if (mine) { mine.res = b; store.set('duels', store.get('duels', []).map(x => x.id === d.id ? mine : x)); }
+  setScreen(`<div class="solo-end duel-end">${duelCompareHtml(d.t, a, b, mine && mine.qs)}
+    <div class="row center"><button class="btn primary big" id="duelRev">⚔️ Revansch – utmana igen</button><button class="btn ghost" id="home">Startsidan</button></div>
+  </div>`, 'scr-solo');
+  if (a.s > b.s) { Sound.fanfare(); setTimeout(() => confetti(3500), 600); }
+  $('#home').onclick = () => renderHome();
+  $('#duelRev').onclick = () => renderSetup('pre', 'duel');
+}
+async function openDuelLink() {
+  const m = location.hash.match(/^#(utmaning|resultat)=([A-Za-z0-9_-]+)/); if (!m) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const d = await unpackDuel(m[2]);
+    if (m[1] === 'resultat') { if (!d.p || d.p.length < 2) throw 0; renderDuelResult(d); }
+    else { if (!d.qs || !d.qs.length || !d.p || !d.p[0]) throw 0; ensureThemeSongs(); renderDuelIntro(d); }
+  } catch { renderHome(); toast('Länken gick inte att öppna – den kan vara avklippt.', 4000); }
+  return true;
+}
+addEventListener('hashchange', () => { if (/^#(utmaning|resultat)=/.test(location.hash)) { Solo.quit(); openDuelLink(); } });
 
 // ═════════════════════════ SPELARE ═════════════════════════
 const Player = {
@@ -1959,7 +2162,7 @@ function renderPSpecial(m) {
   } else {
     setScreen(`<div class="p-screen answer-p special-p">${pTop()}<p class="p-qtext small">${dblTag(m)}${esc(m.text)}</p><div class="p-timer"><i id="pBar"></i></div>${jokerBar(m)}
       <form class="p-special map-in" id="psForm"><div class="mapscroll map-${m.map}">${mapHtml(m)}</div>
-      <p class="muted small center">Tryck där du tror att det ligger – dra för att flytta kartan.</p>
+      <p class="muted small center">Tryck där du tror att det ligger – dra för att flytta, nyp eller tryck + för att zooma.</p>
       <button class="btn primary big" type="submit" disabled>Sätt nålen här ✓</button></form></div>`, 'scr-player');
     let ll = null; const f = $('#psForm');
     bindMapTap($('.mapbox', f), m, x => { ll = x; f.querySelector('button[type=submit]').disabled = false; });
@@ -2211,6 +2414,7 @@ function loadSongDb() {
   document.body.appendChild(s);
 }
 function boot() {
+  if (/^#(utmaning|resultat)=/.test(location.hash)) { setTimeout(loadSongDb, 300); openDuelLink(); return; }
   const pin = (params.get('pin') || '').replace(/\D/g, '');
   if (pin.length !== 6) setTimeout(loadSongDb, 300);
   if (pin.length === 6) {

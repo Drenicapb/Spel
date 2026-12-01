@@ -1,11 +1,12 @@
 /* Quiz Champions – kontroll av frågebanken: tar bort dubbletter och trasiga frågor */
 (function () {
-  const cats = window.QK_CATS || {}, seen = new Set(), out = [], bad = [];
+  const cats = window.QK_CATS || {}, seen = new Map(), out = [], bad = [];
   const norm = t => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
   for (const q of window.QK_BANK || []) {
     const key = norm(window.QK_KEY ? window.QK_KEY(q) : q.q);
     if (!q.q || !cats[q.c] || !/^[0-3]+$/.test(String(q.a)) || ![1, 2, 3].includes(q.d)) { bad.push(q); continue; }
-    if (seen.has(key)) { bad.push(q); continue; }
+    // Dubblett: behåll den första – men om dubbletten hör till ett tema-quiz får den första frågan temat
+    if (seen.has(key)) { const first = seen.get(key); if (q.tema && !first.tema) first.tema = q.tema; bad.push(q); continue; }
     if (q.type === 'slider') { if (![q.ans, q.min, q.max, q.step].every(Number.isFinite) || q.min >= q.max || q.ans < q.min || q.ans > q.max) { bad.push(q); continue; } }
     else if (q.type === 'map') { if (!['world', 'europa', 'sverige'].includes(q.map) || !Number.isFinite(q.lat) || !Number.isFinite(q.lon) || !q.place) { bad.push(q); continue; } }
     else if (q.type === 'order') { const it = (q.items || []).map(x => String(x).trim()); if (it.length < 3 || it.length > 4 || new Set(it.map(x => x.toLowerCase())).size !== it.length || it.some(x => !x)) { bad.push(q); continue; } q.items = it; }
@@ -16,7 +17,7 @@
       if (o.length < 2 || String(q.o[0]).trim() !== o[0] || (q.type === 'clue' && !(Array.isArray(q.clues) && q.clues.length >= 2))) { bad.push(q); continue; }
       q.o = o.slice(0, 4);
     }
-    seen.add(key); out.push(q);
+    seen.set(key, q); out.push(q);
   }
   window.QK_BANK.length = 0; window.QK_BANK.push(...out);
   const ids = new Set();

@@ -32,6 +32,18 @@ Inställningar i lobbyn:
 ## Spela själv (enspelarläge)
 Tryck **Spela själv** på startsidan. Välj quiz på samma sätt som ovan – frågorna och svarsknapparna visas på samma skärm, så det räcker med en mobil eller surfplatta. Snabba rätt svar och svitar ger mer poäng, rätt svar visas efter varje fråga och spelet går vidare av sig självt (tryck **⏸ Vänta** för att stanna kvar). Efteråt ser du antal rätt, poäng, bästa svit och rätt svar på det du missade. Ditt rekord sparas per quiz. Musikfrågorna spelas i Spotifys spelare på samma skärm.
 
+## ⚔️ Utmana en kompis (på distans)
+- Tryck **⚔️ Utmana en kompis** på startsidan (eller *⚔️ Utmana en kompis med samma frågor* efter ett quiz i enspelarläget). Välj ett quiz och spela det själv.
+- Efter quizet får du en länk att skicka via WhatsApp, SMS, e-post eller dela-knappen. Kompisen öppnar länken när den vill och får **exakt samma frågor** (samma dubbelpoängsfråga också).
+- När kompisen är klar visas **VS-skärmen**: vem som vann, poäng och fråga för fråga. Kompisen kan skicka tillbaka resultatet med en kort länk, och du kan svara med en revansch.
+- Allt ligger i länken – inget konto eller ingen server behövs. Musikfrågor spelas via Spotify, som vanligt.
+
+## 🧩 Tema-quiz
+Under *Färdiga quiz* finns tio ämnen med 50 frågor var: 🇽🇰 Kosovo & Albanien, ⚽ Fotboll, 🚀 Rymden, 🐾 Djurens värld, 🫀 Kroppen, 🍝 Mat från hela världen, 🎬 Film & tecknat, 🎮 Datorspel, 🏛️ Historia och 💡 Uppfinningar & teknik. Frågorna ligger i `bank-teman.js` och dyker även upp i vanliga quiz i sina kategorier.
+
+## 🔍 Zooma på kartan
+Vid kartfrågorna kan du zooma med **+ / −** i hörnet, nypa med två fingrar eller (på dator) dubbelklicka eller använda Ctrl + hjulet. **⟲** visar hela kartan igen. Nålen sätts med ett vanligt tryck, även när du har zoomat in.
+
 ## Android-appen
 Ladda ner **QuizChampions.apk** från https://drenicapb.github.io/Spel/app/QuizChampions.apk (eller tryck *Ladda ner Android-appen* längst ner på startsidan i mobilens webbläsare) och installera. Appen är samma spel utan adressfält – webbadressen syns aldrig – och får alltid de senaste frågorna automatiskt. I appen läses frågorna upp på svenska, skärmen hålls tänd och Spotify-länkar öppnas i Spotify-appen.
 

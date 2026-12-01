@@ -499,6 +499,13 @@ body.reconnecting #reconn { display: flex; }
 .mapscroll.map-europa .mapbox { width: auto; height: min(50vh, 560px); }
 .mapscroll.map-sverige .mapbox { width: auto; height: min(54vh, 640px); margin: 0 auto; }
 .mapscroll .mapbox img { width: 100%; height: 100%; }
+.mapzoom { position: relative; }
+.mapzoom .mapscroll { overscroll-behavior: contain; }
+.mz-btns { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: center; z-index: 5; }
+.mz { width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(15,18,40,.82); color: #fff; font-size: 1.6rem; font-weight: 800; line-height: 1; box-shadow: 0 4px 12px rgba(0,0,0,.4), 0 0 0 2px rgba(255,255,255,.25); cursor: pointer; touch-action: manipulation; }
+.mz:active { transform: scale(.92); }
+.mz-r { font-size: 1.3rem; }
+.mz-lvl { font-size: .8rem; font-weight: 700; background: rgba(15,18,40,.82); color: var(--gold1); border-radius: 8px; padding: 2px 6px; }
 .sent-val { font-family: var(--display); font-size: 2.4rem; color: var(--gold1); margin: 0; }
 .result-p.near { background: radial-gradient(circle at 50% 30%, #ffcf3f, #c98400); }
 .near .res-ico { color: #b67600; }
@@ -681,3 +688,29 @@ body.reconnecting #reconn { display: flex; }
 }
 .song-info .block-song { margin-left: .6em; vertical-align: middle; font-size: .6em; padding: .3em .8em; }
 .solo .song-info .block-song { font-size: .8rem; }
+/* ⚔️ Utmana en kompis */
+.duel-home .hc-ico { filter: drop-shadow(0 4px 10px rgba(255,80,80,.35)); }
+.duel-hint { margin: 0 auto 10px; width: min(900px, calc(100% - 24px)); background: rgba(255,200,58,.12); border: 1.5px solid rgba(255,200,58,.4); border-radius: 14px; padding: 10px 14px; text-align: center; color: var(--gold1); font-weight: 600; }
+.duel-me h3 { margin: 0 0 10px; }
+.duel-me .lbl input { width: 100%; }
+.avatars.small { grid-template-columns: repeat(7, 1fr); margin: 10px 0; max-height: 34vh; overflow: auto; }
+.duel-vs-ico { font-size: 4.5rem; line-height: 1; animation: pop .5s; }
+.duel-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 18px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.15); min-width: 140px; }
+.duel-card.big { padding: 18px 26px; }
+.duel-card .duel-av { font-size: 3rem; line-height: 1.1; }
+.duel-card b { font-size: 1.25rem; }
+.duel-card .duel-quiz { color: var(--gold1); }
+.duel-card small { color: var(--muted); }
+.duel-card .duel-pts { font-family: var(--display); font-size: 2rem; color: var(--gold1); }
+.duel-card.win { box-shadow: inset 0 0 0 3px var(--gold1), 0 0 30px rgba(255,200,58,.35); animation: rise .5s cubic-bezier(.2,1.3,.5,1); }
+.duel-card.lose { opacity: .8; }
+.duel-crown { position: absolute; top: -26px; font-size: 2.2rem; animation: pop .5s .3s both; }
+.duel-vs { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+.duel-x { font-family: var(--display); font-size: 1.8rem; color: #ff5a6e; }
+.duel-rows { width: 100%; }
+.duel-rows ol li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.duel-rows li span small { display: block; color: var(--muted); font-size: .8em; }
+.duel-rows em { font-style: normal; font-weight: 700; font-size: .9rem; min-width: 64px; text-align: right; }
+.duel-rows em.ok { color: var(--ok); } .duel-rows em.no { color: #ff6b7d; }
+.duel-legend { display: flex; justify-content: flex-end; gap: 22px; font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+.solo-end .win-title { animation-delay: .15s; }
