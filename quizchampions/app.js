@@ -646,7 +646,7 @@ function buildThemeQuiz(id, count = THEME_COUNT) {
 }
 function ensureThemeSongs() {
   if (window.QK_THEME_SONGS) return Promise.resolve();
-  return new Promise(res => { const sc = document.createElement('script'); sc.src = 'tema-songs.js'; sc.onload = sc.onerror = () => res(); document.body.appendChild(sc); });
+  return new Promise(res => { const sc = document.createElement('script'); sc.src = 'tema-songs.js?v=20261201'; sc.onload = sc.onerror = () => res(); document.body.appendChild(sc); });
 }
 function countMatching(o) {
   const cats = (o.cats && o.cats.length) ? o.cats : Object.keys(CATS).filter(c => !MUSIC_CATS.has(c));
@@ -2400,7 +2400,7 @@ $('#reconnLeave').onclick = () => { Player.leave(); clearPinParam(); renderHome(
 function loadSongDb() {
   if (window.QK_SONGS_DB || loadSongDb.started) return; loadSongDb.started = true;
   ensureThemeSongs().then(() => { if ($('[data-theme]')) renderSetup('pre', setupMode); });
-  const s = document.createElement('script'); s.src = 'songs-db.js'; s.async = true;
+  const s = document.createElement('script'); s.src = 'songs-db.js?v=20261201'; s.async = true;
   s.onload = () => {
     const raw = window.QK_SONGS_DB || '', have = new Set(SONGS.map(x => x.id)), seen = new Set(SONGS.map(x => (x.t + '|' + x.ar).toLowerCase()));
     for (const line of raw.split('\n')) {
