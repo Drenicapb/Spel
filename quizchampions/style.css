@@ -714,3 +714,11 @@ body.reconnecting #reconn { display: flex; }
 .duel-rows em.ok { color: var(--ok); } .duel-rows em.no { color: #ff6b7d; }
 .duel-legend { display: flex; justify-content: flex-end; gap: 22px; font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
 .solo-end .win-title { animation-delay: .15s; }
+
+/* iPhone: klippet spelas i <audio> i stället för i Spotify-spelaren */
+#spTap { display: none; font-size: 1.2rem; padding: .7em 1.4em; animation: bounce 1.2s infinite; }
+#spotifyDock.sp-tap #spTap { display: inline-flex; }
+#spotifyDock.sp-pv .sp-frame { height: 96px; }
+#spotifyDock.sp-pv #spEmbed { display: none; }
+#spotifyDock.sp-pv.revealed .sp-mask { opacity: 1; }
+#spotifyDock.sp-pv .sp-hint-text { display: none; }

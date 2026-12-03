@@ -685,8 +685,42 @@ const PRESETS = [
 ];
 
 // ───────────────────────── Spotify på värdskärmen ─────────────────────────
+// iPhone/iPad: Spotify-spelaren i sidan får inte starta ljud av sig själv i Safari. Där spelas låtens 30-sekundersklipp
+// i stället i ett vanligt <audio>-element, som "låses upp" vid första trycket på skärmen (sedan får det spela själv).
+// Klippets adress hämtas via /api/preview (Cloudflare-funktion i Privat-repot, grenen webb).
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const API_BASE = /\.pages\.dev$|quizchampions\.se$/.test(location.hostname) ? '/api' : 'https://apps-6lf.pages.dev/api';
+const SILENT_WAV = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+const Pv = {
+  a: null, unlocked: false, urls: new Map(),
+  el() {
+    if (!this.a) { const a = this.a = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); a.addEventListener('playing', () => Sp.onPvPlaying()); }
+    return this.a;
+  },
+  unlock() {
+    if (this.unlocked) return; const a = this.el();
+    if (!a.src) a.src = SILENT_WAV;
+    const p = a.play(); if (p && p.then) p.then(() => { this.unlocked = true; if (a.src.startsWith('data:')) a.pause(); }).catch(() => {});
+  },
+  async url(id) {
+    if (this.urls.has(id)) return this.urls.get(id);
+    let u = ''; try { const r = await fetch(`${API_BASE}/preview?id=${id}`); u = (await r.json()).url || ''; } catch {}
+    if (u) this.urls.set(id, u); return u;
+  },
+  start(u) { const a = this.el(); if (a.src !== u) a.src = u; try { a.currentTime = 0; } catch {} return a.play(); },
+  async play(id) {
+    const u = await this.url(id); if (!u) return 'nourl';
+    try { await this.start(u); this.unlocked = true; return 'ok'; } catch { return 'blocked'; }
+  },
+  // Direkt i ett tryck (synkront – annars tillåter inte Safari ljudet)
+  tap(id) { const u = this.urls.get(id); if (!u) return; const p = this.start(u); if (p && p.catch) p.catch(() => {}); this.unlocked = true; },
+  pause() { try { this.a && this.a.pause(); } catch {} },
+  resume() { try { const p = this.a && this.a.play(); if (p && p.catch) p.catch(() => {}); } catch {} },
+};
+if (IS_IOS) ['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => Pv.unlock(), { capture: true, passive: true }));
+
 const Sp = {
-  api: null, ctrl: null, loading: null, playing: false, ready: false, hintT: null, track: null,
+  api: null, ctrl: null, loading: null, playing: false, ready: false, hintT: null, track: null, pv: false,
   dock: () => document.getElementById('spotifyDock'),
   load() {
     if (this.loading) return this.loading;
@@ -721,19 +755,36 @@ const Sp = {
     if (missing.length) { f.setAttribute('allow', [...have, ...missing].join('; ')); try { const src = f.src; if (src) f.src = src; } catch {} }
   },
   async preload(track) {
+    if (track && IS_IOS) { Pv.url(track.id); return; }
     if (!track || this.ctrl) return;
     const api = await this.load(); if (api && !this.ctrl) await this.makeCtrl('spotify:track:' + track.id);
   },
   // Introläge: bara de första sekunderna spelas, resten först när svaret visas
   startIntro() {
     if (!this.introMs || this.introT || this.introDone) return; const tr = this.track;
-    this.introT = setTimeout(() => { this.introT = null; if (this.track !== tr || this.dock().classList.contains('revealed')) return; this.introDone = true; try { this.ctrl.pause(); } catch {} this.dock().classList.add('sp-intro'); }, this.introMs);
+    this.introT = setTimeout(() => { this.introT = null; if (this.track !== tr || this.dock().classList.contains('revealed')) return; this.introDone = true; this.pauseNow(); this.dock().classList.add('sp-intro'); }, this.introMs);
+  },
+  pauseNow() { if (this.pv) Pv.pause(); else try { this.ctrl.pause(); } catch {} },
+  resumeNow() { if (this.pv) Pv.resume(); else try { this.ctrl.resume(); } catch {} },
+  onPvPlaying() {
+    if (!this.pv || !this.track) return;
+    const d = this.dock(); d.classList.remove('sp-tap');
+    if (!this.playing) { this.playing = true; d.classList.add('sp-playing'); this.hideHint(); this.startIntro(); }
   },
   async play(track, introMs = 0) {
     clearTimeout(this.introT); this.introT = null; this.introMs = introMs; this.introDone = false;
-    this.track = track; this.playing = false; const d = this.dock(); d.classList.remove('sp-intro');
-    d.classList.remove('revealed', 'sp-playing', 'sp-failed', 'sp-hint'); d.classList.add('show');
+    this.track = track; this.playing = false; this.pv = false; const d = this.dock(); d.classList.remove('sp-intro');
+    d.classList.remove('revealed', 'sp-playing', 'sp-failed', 'sp-hint', 'sp-pv', 'sp-tap'); d.classList.add('show');
     $('#spLink').href = spotifyLink(track.id);
+    if (IS_IOS) {
+      // iPhone: spela klippet i <audio>; går det inte av sig själv visas knappen "▶ Spela låten"
+      d.classList.add('sp-pv'); placeDock(); this.pv = true;
+      const r = await Pv.play(track.id);
+      if (this.track !== track) return;
+      if (r === 'ok') { this.onPvPlaying(); return; }
+      if (r === 'blocked') { d.classList.add('sp-tap'); return; }
+      this.pv = false; d.classList.remove('sp-pv'); // inget klipp – prova Spotify-spelaren i stället
+    }
     placeDock();
     const api = await this.load();
     if (this.track !== track) return;
@@ -746,8 +797,8 @@ const Sp = {
     clearTimeout(this.hintT); this.hintT = setTimeout(() => { if (!this.playing && this.track === track) d.classList.add('sp-hint'); }, 3500);
   },
   hideHint() { clearTimeout(this.hintT); this.dock().classList.remove('sp-hint'); },
-  reveal() { clearTimeout(this.introT); this.introT = null; this.dock().classList.add('revealed'); this.dock().classList.remove('sp-intro'); this.hideHint(); if (this.introDone) { this.introDone = false; try { this.ctrl.resume(); } catch {} } },
-  stop() { clearTimeout(this.introT); this.introT = null; this.introMs = 0; this.track = null; clearTimeout(this.hintT); try { this.ctrl && this.ctrl.pause(); } catch {} const d = this.dock(); d.classList.remove('show', 'revealed', 'sp-hint', 'sp-failed', 'sp-playing'); placeDock(); },
+  reveal() { clearTimeout(this.introT); this.introT = null; this.dock().classList.add('revealed'); this.dock().classList.remove('sp-intro'); this.hideHint(); if (this.introDone) { this.introDone = false; this.resumeNow(); } },
+  stop() { clearTimeout(this.introT); this.introT = null; this.introMs = 0; this.track = null; clearTimeout(this.hintT); Pv.pause(); this.pv = false; try { this.ctrl && this.ctrl.pause(); } catch {} const d = this.dock(); d.classList.remove('show', 'revealed', 'sp-hint', 'sp-failed', 'sp-playing', 'sp-pv', 'sp-tap'); placeDock(); },
 };
 function placeDock() {
   const d = Sp.dock(), slot = $('#mediaSlot');
@@ -756,6 +807,7 @@ function placeDock() {
   Object.assign(d.style, { left: (r.left + scrollX) + 'px', top: (r.top + scrollY) + 'px', width: r.width + 'px' });
 }
 addEventListener('resize', placeDock);
+document.addEventListener('click', e => { if (e.target.closest('#spTap') && Sp.track) Pv.tap(Sp.track.id); });
 
 // ═════════════════════════ VÄRD ═════════════════════════
 const Host = {
