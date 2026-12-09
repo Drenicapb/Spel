@@ -1838,8 +1838,7 @@ function renderSoloQuestion(q, res) {
     input = `<form class="solo-special map-in" id="spForm"><div class="mapscroll map-${q.map}">${mapHtml(q, pins)}</div>${reveal ? `<div class="map-answer">📍 <b>${esc(q.place)}</b></div>` : '<p class="muted small center">Tryck på kartan där du tror att det ligger. Dra för att flytta – nyp eller tryck + för att zooma.</p><button class="btn primary big" type="submit" disabled>Svara ✓</button>'}</form>`;
   }
   setScreen(`<div class="solo ${reveal ? 'revealed' : ''} ${q.type === 'music' ? 'is-music' : ''}">${soloTop(q)}
-    <div class="solo-timer"><div class="p-timer"><i id="sBar" style="transform:scaleX(${reveal ? 0 : clamp((S.deadline - Date.now()) / (q.time * 1000), 0, 1)})"></i></div><span id="sSec">${reveal ? '' : Math.ceil(Math.max(0, S.deadline - Date.now()) / 1000)}</span></div>
-    ${sJok}
+    <div class="solo-timer"><div class="p-timer"><i id="sBar" style="transform:scaleX(${reveal ? 0 : clamp((S.deadline - Date.now()) / (q.time * 1000), 0, 1)})"></i></div><span id="sSec">${reveal ? '' : Math.ceil(Math.max(0, S.deadline - Date.now()) / 1000)}</span>${sJok}</div>
     <h1 class="qtext">${S.qi === S.doubleQi ? '<span class="dbl-chip">⭐ ×2</span> ' : ''}${esc(q.text)}</h1>
     ${q.type === 'music' ? `<div id="mediaSlot" class="media-slot"></div>` : ''}${extra}${songInfo}${banner}
     ${input}
