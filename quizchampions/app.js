@@ -540,7 +540,7 @@ function bankToRuntime(q, o) {
     const id = hash(QK_KEY(q));
     const base = { id, cat: q.c, band: bandOf(q), text: q.q };
     if (q.type === 'slider') return { ...base, type: 'slider', ans: q.ans, min: q.min, max: q.max, step: q.step || 1, unit: q.unit || '', fmt: q.fmt, tol: q.tol ?? Math.max(q.step || 1, (q.max - q.min) * 0.01), opts: [], correct: -1, time: autoTime('slider', o.age, o.time) };
-    if (q.type === 'map') return { ...base, type: 'map', map: q.map, lat: q.lat, lon: q.lon, place: q.place, okKm: q.ok, opts: [], correct: -1, time: autoTime('map', o.age, o.time) };
+    if (q.type === 'map') return { ...base, type: 'map', map: q.map, lat: q.lat, lon: q.lon, place: q.place, okKm: q.ok, near: !!q.near, opts: [], correct: -1, time: autoTime('map', o.age, o.time) };
     if (q.type === 'clue') { const idx = shuffle(q.o.map((_, i) => i)); return { ...base, type: 'clue', clues: q.clues, opts: idx.map(i => q.o[i]), correct: idx.indexOf(0), time: autoTime('clue', o.age, o.time) }; }
     if (q.type === 'flag') { const idx = shuffle(q.o.map((_, i) => i)); return { ...base, type: 'flag', img: q.img, opts: idx.map(i => q.o[i]), correct: idx.indexOf(0), time: autoTime('flag', o.age, o.time) }; }
     if (q.type === 'order') {
@@ -675,12 +675,13 @@ const PRESETS = [
   { id: 'musik', e: '🎧', n: 'Musikquiz', d: 'Gissa låt, artist och årtionde via Spotify, plus musikfakta.', o: { age: 'f', cats: ['spotify', 'musik'], count: 12, diff: 'mix', time: 'auto', title: '🎧 Musikquiz', musicShare: 0.7 } },
   { id: 'sverige', e: '🇸🇪', n: 'Sverigequiz', d: 'Allt om Sverige: kungar, landskap, böcker och traditioner.', o: { age: 'f', cats: ['sverige'], count: 12, diff: 'mix', time: 'auto', title: '🇸🇪 Sverigequiz' } },
   { id: 'geni', e: '🧠', n: 'Geniquiz för vuxna', d: 'Svåra frågor för vuxna i alla kategorier.', o: { age: '3', cats: Object.keys(CATS).filter(c => !MUSIC_CATS.has(c)), count: 15, diff: 'hard', time: 'auto', title: '🧠 Geniquiz' } },
+  { id: 'var', e: '📌', n: 'Var ligger det?', d: 'Var föddes Zlatan? Var kommer Volvo ifrån? Var hör Juventus hemma? Sätt ut nålen – den som är närmast vinner!', o: { age: 'f', cats: ['var'], count: 12, diff: 'mix', time: 'auto', title: '📌 Var ligger det?' } },
   { id: 'karta', e: '📍', n: 'Kartquiz', d: 'Sätt ut nålen på kartan – städer, länder och platser i Sverige, Europa och världen.', o: { age: 'f', cats: ['karta'], count: 10, diff: 'mix', time: 'auto', title: '📍 Kartquiz' } },
   { id: 'ledtradar', e: '🕵️', n: 'Gissa personen', d: 'Personer, länder, djur och figurer – ledtrådarna kommer en i taget. Ju tidigare du svarar, desto mer poäng.', o: { age: 'f', cats: ['ledtrad'], count: 10, diff: 'mix', time: 'auto', title: '🕵️ Gissa personen' } },
   { id: 'narmast', e: '🎯', n: 'Närmast vinner', d: 'Gissa årtal, höjder och antal med reglaget – närmast rätt får mest poäng.', o: { age: 'f', cats: ['narmast'], count: 10, diff: 'mix', time: 'auto', title: '🎯 Närmast vinner' } },
   { id: 'flaggor', e: '🏳️', n: 'Flaggquiz', d: 'Vilket land har flaggan? Bilden börjar suddig och blir skarpare – svara tidigt för mest poäng.', o: { age: 'f', cats: ['flagga'], count: 12, diff: 'mix', time: 'auto', title: '🏳️ Flaggquiz' } },
   { id: 'sortera', e: '🔢', n: 'Sortera rätt', d: 'Tryck i rätt ordning: minst till störst, äldst till nyast, norr till söder …', o: { age: 'f', cats: ['ordning'], count: 10, diff: 'mix', time: 'auto', title: '🔢 Sortera rätt' } },
-  { id: 'mix', e: '🎪', n: 'Kahoot-mix', d: 'Alla frågetyper blandat: karta, ledtrådar, närmast rätt, flaggor, sortera, musik och vanliga frågor.', o: { age: 'f', cats: ['karta', 'ledtrad', 'narmast', 'flagga', 'ordning', 'spotify', 'geo', 'film', 'sport', 'hist'], count: 18, diff: 'mix', time: 'auto', title: '🎪 Kahoot-mix' } },
+  { id: 'mix', e: '🎪', n: 'Kahoot-mix', d: 'Alla frågetyper blandat: karta, ledtrådar, närmast rätt, flaggor, sortera, musik och vanliga frågor.', o: { age: 'f', cats: ['karta', 'var', 'ledtrad', 'narmast', 'flagga', 'ordning', 'spotify', 'geo', 'film', 'sport', 'hist'], count: 18, diff: 'mix', time: 'auto', title: '🎪 Kahoot-mix' } },
   { id: 'snabb', e: '⚡', n: 'Blixtquiz', d: '10 frågor, 10 sekunder per fråga. Snabbast vinner!', o: { age: 'f', cats: Object.keys(CATS).filter(c => !MUSIC_CATS.has(c)), count: 10, diff: 'easy', time: 10, title: '⚡ Blixtquiz' } },
 ];
 
@@ -1172,13 +1173,22 @@ const Host = {
     // placering före frågan – för pilarna på topplistan
     this.ranked().forEach(({ p }, i) => { p.prevIdx = i; });
     const teamsBefore = this.teamStandings().map(t => t.i);
+    // "Var ligger det?": närmast vinner – poäng efter placering (1:a 1000, 2:a 700, 3:a 500, 4:a 400, sedan 300)
+    const nearRank = new Map();
+    if (q.type === 'map' && q.near) {
+      const ds = [...this.players.values()].map(p => { const a = this.answers.get(p.cid); return a ? { cid: p.cid, km: distKm(a, q) } : null; }).filter(Boolean).sort((x, y) => x.km - y.km);
+      ds.forEach((x, i) => nearRank.set(x.cid, i && Math.abs(x.km - ds[i - 1].km) < 0.05 ? nearRank.get(ds[i - 1].cid) : i));
+    }
+    const NEAR_PTS = [1000, 700, 500, 400];
     for (const p of this.players.values()) {
       const a = this.answers.get(p.cid), g = grade(q, a, a ? a.ms : 0, gradeOpts(p)); let pts = g.base;
+      if (nearRank.has(p.cid)) { const r = nearRank.get(p.cid); g.rank = r + 1; g.ok = r === 0; pts = g.base = NEAR_PTS[r] ?? 300; }
       if (a && !SPECIAL.has(q.type)) dist[a.c]++;
       if (a && SPECIAL.has(q.type)) guesses.push({ ...a, ...g, label: p.avatar, name: p.name });
       if (g.ok) { p.streak++; pts += Math.min(p.streak - 1, 5) * 100; } else p.streak = 0;
       pts *= mul;
-      p.prev = p.score; p.score += pts; p.lastPts = pts; p.lastOk = g.ok; p.answered = !!a; p.lastDetail = gradeDetail(q, a, g); p.stole = p.robbed = null;
+      p.prev = p.score; p.score += pts; p.lastPts = pts; p.lastOk = g.ok; p.answered = !!a; p.stole = p.robbed = null;
+      p.lastDetail = g.rank ? (g.rank === 1 ? `🥇 Du var närmast! ${fmtKm(g.km)} från ${q.place}` : `Du kom ${g.rank}:a – ${fmtKm(g.km)} från ${q.place}`) : gradeDetail(q, a, g);
       if (a || p.online) { p.seenQ++; if (g.ok) p.right++; const c = q.cat || 'egen'; const cs = p.cats[c] || (p.cats[c] = [0, 0]); cs[1]++; if (g.ok) cs[0]++; }
       p._ms = a ? a.ms : Infinity;
     }
@@ -1482,7 +1492,7 @@ function nearList(q, guesses) {
   const key = g => q.type === 'map' ? g.km : g.err;
   const top = [...guesses].sort((a, b) => key(a) - key(b)).slice(0, 5);
   if (!top.length) return '<p class="muted center">Ingen hann svara</p>';
-  return `<ol class="near-list">${top.map(g => `<li class="${g.ok ? 'ok' : ''}"><span>${esc(g.label)} ${esc(g.name)}</span><b>${q.type === 'map' ? fmtKm(g.km) : esc(fmtVal(q, g.v))}</b></li>`).join('')}</ol>`;
+  return `<ol class="near-list">${top.map((g, i) => `<li class="${g.ok ? 'ok' : ''}"><span>${q.near && g.rank === 1 ? '🥇 ' : ''}${esc(g.label)} ${esc(g.name)}</span><b>${q.type === 'map' ? fmtKm(g.km) : esc(fmtVal(q, g.v))}</b></li>`).join('')}</ol>`;
 }
 function renderHostQuestion(q, dist, guesses = []) {
   const H = Host, reveal = !!dist, last = H.qi >= H.quiz.questions.length - 1;
@@ -1498,7 +1508,7 @@ function renderHostQuestion(q, dist, guesses = []) {
     center = reveal ? nearList(q, guesses) : '<div class="hq-hint">🎚️ Dra i reglaget på mobilen – närmast vinner!</div>';
     below = `<div class="hq-scale">${scaleHtml(q, reveal ? guesses : [], reveal)}</div>`;
   } else if (q.type === 'map') {
-    center = reveal ? `<div class="map-answer">📍 <b>${esc(q.place)}</b></div>${nearList(q, guesses)}` : `<div class="hq-hint">📍 Sätt ut nålen på kartan i mobilen!<small>${esc(MAPS[q.map].n)}</small></div>`;
+    center = reveal ? `<div class="map-answer">📍 <b>${esc(q.place)}</b></div>${nearList(q, guesses)}` : `<div class="hq-hint">📍 Sätt ut nålen på kartan i mobilen${q.near ? ' – närmast vinner' : ''}!<small>${esc(MAPS[q.map].n)}</small></div>`;
     const pins = reveal ? [...guesses.map(g => ({ lat: g.lat, lon: g.lon, label: g.label, cls: 'guess' })), { lat: q.lat, lon: q.lon, cls: 'answer', label: '⭐' }] : [];
     below = `<div class="hq-map">${mapHtml(q, pins)}</div>`;
   } else if (q.type === 'flag') {

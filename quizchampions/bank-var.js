@@ -1,0 +1,191 @@
+/* Quiz Champions – "📌 Var ligger det?": sätt ut nålen där en person föddes, där ett företag kommer ifrån,
+ * där en fotbollsklubb hör hemma eller där en sevärdhet ligger. I spel med mobiler vinner den som är NÄRMAST
+ * (poäng efter placering, se Host.endQuestion – fältet near). Ensam/utmaning: poäng efter hur nära man kom.
+ * Rader: [namn eller fråga, plats (rätt svar), lat, lon, karta s/e/w (Sverige/Europa/Världen), åldrar, svårighet]
+ * Koordinaterna är i grader (WGS84). Ligger en plats utanför kartan väljs automatiskt en större karta. */
+(function () {
+  const B = window.QK_BANK, C = window.QK_CATS;
+  // Kategorin direkt efter Kartquiz
+  const entries = Object.entries(C); let placed = false;
+  for (const k of Object.keys(C)) delete C[k];
+  for (const [k, v] of entries) { C[k] = v; if (k === 'karta') { C.var = { n: 'Var ligger det?', e: '📌' }; placed = true; } }
+  if (!placed) C.var = { n: 'Var ligger det?', e: '📌' };
+
+  const MAP = { s: 'sverige', e: 'europa', w: 'world' };
+  const BOX = { sverige: [54.8, 69.4, 10, 25], europa: [34, 72, -25, 45], world: [-58, 84, -180, 180] };
+  const inside = (m, lat, lon) => { const b = BOX[m]; return lat >= b[0] && lat <= b[1] && lon >= b[2] && lon <= b[3]; };
+  const add = (kind, text, place, lat, lon, m, a, d) => {
+    let map = MAP[m] || 'world';
+    if (!inside(map, lat, lon)) map = inside('europa', lat, lon) ? 'europa' : 'world';
+    B.push({ c: 'var', a, d, g: 'var-' + kind, type: 'map', near: true, q: text, map, place, lat, lon });
+  };
+
+  // ───────── Var föddes …? ─────────
+  [
+    ['Zlatan Ibrahimović', 'Malmö', 55.60, 13.00, 's', '0123', 1],
+    ['Greta Thunberg', 'Stockholm', 59.33, 18.07, 's', '123', 1],
+    ['Astrid Lindgren', 'Vimmerby', 57.67, 15.86, 's', '0123', 1],
+    ['Alfred Nobel', 'Stockholm', 59.33, 18.07, 's', '123', 2],
+    ['Carl von Linné', 'Råshult i Småland', 56.62, 14.20, 's', '23', 3],
+    ['Selma Lagerlöf', 'Mårbacka i Värmland', 59.80, 13.15, 's', '23', 3],
+    ['Agnetha Fältskog i ABBA', 'Jönköping', 57.78, 14.16, 's', '23', 2],
+    ['Björn Ulvaeus i ABBA', 'Göteborg', 57.71, 11.97, 's', '23', 2],
+    ['Henrik Larsson', 'Helsingborg', 56.05, 12.69, 's', '23', 2],
+    ['Avicii', 'Stockholm', 59.33, 18.07, 's', '123', 2],
+    ['Wolfgang Amadeus Mozart', 'Salzburg', 47.80, 13.04, 'e', '23', 2],
+    ['Ludwig van Beethoven', 'Bonn', 50.73, 7.10, 'e', '23', 3],
+    ['Albert Einstein', 'Ulm', 48.40, 9.99, 'e', '23', 3],
+    ['Napoleon Bonaparte', 'Ajaccio på Korsika', 41.92, 8.74, 'e', '23', 2],
+    ['Leonardo da Vinci', 'Vinci i Toscana', 43.79, 10.93, 'e', '23', 2],
+    ['Pablo Picasso', 'Málaga', 36.72, -4.42, 'e', '23', 3],
+    ['William Shakespeare', 'Stratford-upon-Avon', 52.19, -1.71, 'e', '23', 3],
+    ['Marie Curie', 'Warszawa', 52.23, 21.01, 'e', '23', 2],
+    ['Frédéric Chopin', 'Żelazowa Wola nära Warszawa', 52.25, 20.32, 'e', '3', 3],
+    ['Nikola Tesla', 'Smiljan i Kroatien', 44.57, 15.32, 'e', '3', 3],
+    ['Kristoffer Columbus', 'Genua', 44.41, 8.93, 'e', '23', 3],
+    ['Moder Teresa', 'Skopje', 42.00, 21.43, 'e', '123', 2],
+    ['Rita Ora', 'Prishtina', 42.66, 21.17, 'e', '123', 2],
+    ['Dua Lipa', 'London', 51.51, -0.13, 'e', '123', 2],
+    ['Xherdan Shaqiri', 'Gjilan', 42.46, 21.47, 'e', '23', 3],
+    ['Granit Xhaka', 'Basel', 47.56, 7.59, 'e', '23', 3],
+    ['Ibrahim Rugova', 'Cerrcë nära Istog', 42.78, 20.48, 'e', '3', 3],
+    ['Kylian Mbappé', 'Paris', 48.86, 2.35, 'e', '123', 1],
+    ['Erling Haaland', 'Leeds i England', 53.80, -1.55, 'e', '23', 3],
+    ['Roger Federer', 'Basel', 47.56, 7.59, 'e', '23', 2],
+    ['Novak Djokovic', 'Belgrad', 44.79, 20.45, 'e', '23', 2],
+    ['Ed Sheeran', 'Halifax i England', 53.72, -1.86, 'e', '23', 3],
+    ['Freddie Mercury', 'Zanzibar', -6.16, 39.19, 'w', '23', 3],
+    ['Lionel Messi', 'Rosario i Argentina', -32.95, -60.65, 'w', '123', 2],
+    ['Cristiano Ronaldo', 'Funchal på Madeira', 32.65, -16.91, 'w', '123', 2],
+    ['Pelé', 'Três Corações i Brasilien', -21.70, -45.26, 'w', '23', 3],
+    ['Diego Maradona', 'Lanús i Buenos Aires', -34.70, -58.40, 'w', '23', 2],
+    ['Barack Obama', 'Honolulu på Hawaii', 21.31, -157.86, 'w', '23', 2],
+    ['Elon Musk', 'Pretoria i Sydafrika', -25.75, 28.19, 'w', '23', 3],
+    ['Taylor Swift', 'Reading i Pennsylvania', 40.34, -75.93, 'w', '23', 3],
+    ['Michael Jackson', 'Gary i Indiana', 41.59, -87.35, 'w', '23', 3],
+    ['Elvis Presley', 'Tupelo i Mississippi', 34.26, -88.70, 'w', '23', 3],
+    ['Bob Marley', 'Nine Mile på Jamaica', 18.35, -77.17, 'w', '23', 2],
+    ['Justin Bieber', 'London i Ontario, Kanada', 42.98, -81.25, 'w', '23', 3],
+    ['Rihanna', 'Barbados', 13.10, -59.62, 'w', '23', 2],
+    ['Mahatma Gandhi', 'Porbandar i Indien', 21.64, 69.60, 'w', '3', 3],
+    ['Nelson Mandela', 'Mvezo i Sydafrika', -31.93, 28.55, 'w', '3', 3],
+    ['Walt Disney', 'Chicago', 41.88, -87.63, 'w', '23', 2],
+    ['Steve Jobs', 'San Francisco', 37.77, -122.42, 'w', '23', 2],
+    ['Bill Gates', 'Seattle', 47.61, -122.33, 'w', '23', 2],
+    ['Armand "Mondo" Duplantis', 'Lafayette i Louisiana', 30.22, -92.02, 'w', '23', 3],
+  ].forEach(([n, p, la, lo, m, a, d]) => add('fodd', `Var föddes ${n}?`, p, la, lo, m, a, d));
+
+  // ───────── Var kommer företaget ifrån? ─────────
+  [
+    ['Var öppnade IKEA sitt allra första varuhus?', 'Älmhult', 56.55, 14.14, 's', '123', 2],
+    ['Var grundades bilföretaget Volvo?', 'Göteborg', 57.71, 11.97, 's', '123', 1],
+    ['Var öppnade H&M sin första butik 1947?', 'Västerås', 59.61, 16.55, 's', '23', 3],
+    ['Var tillverkades Saabs bilar?', 'Trollhättan', 58.28, 12.29, 's', '23', 2],
+    ['Var har lastbilsföretaget Scania sitt huvudkontor?', 'Södertälje', 59.20, 17.63, 's', '23', 2],
+    ['Var grundades förpackningsföretaget Tetra Pak?', 'Lund', 55.70, 13.19, 's', '23', 3],
+    ['Var har Spotify sitt huvudkontor?', 'Stockholm', 59.33, 18.07, 's', '123', 1],
+    ['Var ligger Mojang, som gör Minecraft?', 'Stockholm', 59.33, 18.07, 's', '123', 2],
+    ['Varifrån kommer polkagrisen?', 'Gränna', 58.03, 14.47, 's', '123', 2],
+    ['Var tillverkas de klassiska dalahästarna?', 'Nusnäs nära Mora', 60.96, 14.65, 's', '123', 2],
+    ['Var ligger Göteborgs Kex fabrik?', 'Kungälv', 57.87, 11.98, 's', '3', 3],
+    ['Var kommer Lego ifrån?', 'Billund i Danmark', 55.73, 9.11, 'e', '0123', 2],
+    ['Var har Nokia sitt huvudkontor?', 'Esbo i Finland', 60.21, 24.66, 'e', '23', 3],
+    ['Var ligger Rovio, som gjorde Angry Birds?', 'Esbo i Finland', 60.21, 24.66, 'e', '23', 3],
+    ['Var ligger Supercell, som gör Clash of Clans?', 'Helsingfors', 60.17, 24.94, 'e', '23', 3],
+    ['Var grundades BMW?', 'München', 48.14, 11.58, 'e', '123', 2],
+    ['Var har Mercedes-Benz sitt huvudkontor?', 'Stuttgart', 48.78, 9.18, 'e', '23', 2],
+    ['Var har Porsche sitt huvudkontor?', 'Stuttgart', 48.78, 9.18, 'e', '23', 3],
+    ['Var har Volkswagen sitt huvudkontor?', 'Wolfsburg', 52.42, 10.79, 'e', '23', 3],
+    ['Var har Audi sitt huvudkontor?', 'Ingolstadt', 48.77, 11.42, 'e', '3', 3],
+    ['Var tillverkas Ferraris bilar?', 'Maranello', 44.53, 10.86, 'e', '23', 2],
+    ['Var tillverkas Lamborghinis bilar?', 'Sant\'Agata Bolognese', 44.66, 11.13, 'e', '3', 3],
+    ['Var har Adidas sitt huvudkontor?', 'Herzogenaurach', 49.57, 10.88, 'e', '3', 3],
+    ['Var ligger Ferrero, som gör Nutella?', 'Alba i Italien', 44.70, 8.03, 'e', '3', 3],
+    ['Var har Red Bull sitt huvudkontor?', 'Fuschl am See nära Salzburg', 47.79, 13.30, 'e', '3', 3],
+    ['Var har klockföretaget Rolex sitt huvudkontor?', 'Genève', 46.20, 6.14, 'e', '23', 3],
+    ['Var har Nestlé sitt huvudkontor?', 'Vevey i Schweiz', 46.46, 6.84, 'e', '3', 3],
+    ['Var har flygplanstillverkaren Airbus sitt huvudkontor?', 'Toulouse', 43.60, 1.44, 'e', '23', 3],
+    ['Var grundades ölbryggeriet Heineken?', 'Amsterdam', 52.37, 4.90, 'e', '3', 3],
+    ['Var har Zara sitt huvudkontor?', 'Arteixo nära A Coruña', 43.30, -8.51, 'e', '3', 3],
+    ['Var har Apple sitt huvudkontor?', 'Cupertino i Kalifornien', 37.32, -122.03, 'w', '123', 2],
+    ['Var har Google sitt huvudkontor?', 'Mountain View i Kalifornien', 37.42, -122.08, 'w', '23', 2],
+    ['Var har Microsoft sitt huvudkontor?', 'Redmond nära Seattle', 47.67, -122.12, 'w', '23', 2],
+    ['Var grundades Amazon?', 'Seattle', 47.61, -122.33, 'w', '23', 2],
+    ['Var har Meta (Facebook) sitt huvudkontor?', 'Menlo Park i Kalifornien', 37.48, -122.15, 'w', '23', 3],
+    ['Var har Netflix sitt huvudkontor?', 'Los Gatos i Kalifornien', 37.23, -121.97, 'w', '3', 3],
+    ['Var har Disney sitt huvudkontor?', 'Burbank i Los Angeles', 34.18, -118.31, 'w', '23', 2],
+    ['Var har Coca-Cola sitt huvudkontor?', 'Atlanta', 33.75, -84.39, 'w', '23', 2],
+    ['Var öppnade bröderna McDonald sin första restaurang?', 'San Bernardino i Kalifornien', 34.11, -117.29, 'w', '3', 3],
+    ['Var har Nike sitt huvudkontor?', 'Beaverton i Oregon', 45.49, -122.80, 'w', '3', 3],
+    ['Var grundades flygplanstillverkaren Boeing?', 'Seattle', 47.61, -122.33, 'w', '3', 3],
+    ['Var har Nintendo sitt huvudkontor?', 'Kyoto', 35.01, 135.77, 'w', '23', 2],
+    ['Var har Sony sitt huvudkontor?', 'Tokyo', 35.68, 139.69, 'w', '23', 2],
+    ['Var har Toyota sitt huvudkontor?', 'Toyota City i Japan', 35.08, 137.16, 'w', '3', 3],
+  ].forEach(([t, p, la, lo, m, a, d]) => add('foretag', t, p, la, lo, m, a, d));
+
+  // ───────── Var hör fotbollsklubben hemma? ─────────
+  [
+    ['Malmö FF', 'Malmö', 55.60, 13.00, 's', '0123', 1], ['IFK Göteborg', 'Göteborg', 57.71, 11.97, 's', '0123', 1],
+    ['AIK', 'Solna (Stockholm)', 59.37, 18.00, 's', '123', 1], ['Djurgården', 'Stockholm', 59.33, 18.07, 's', '123', 1],
+    ['Hammarby', 'Stockholm', 59.30, 18.08, 's', '123', 1], ['Helsingborgs IF', 'Helsingborg', 56.05, 12.69, 's', '123', 2],
+    ['IFK Norrköping', 'Norrköping', 58.59, 16.18, 's', '123', 2], ['IF Elfsborg', 'Borås', 57.72, 12.94, 's', '23', 2],
+    ['Kalmar FF', 'Kalmar', 56.66, 16.36, 's', '23', 2], ['Östersunds FK', 'Östersund', 63.18, 14.64, 's', '23', 2],
+    ['Mjällby AIF', 'Hällevik i Blekinge', 56.02, 14.70, 's', '3', 3], ['BK Häcken', 'Göteborg', 57.72, 11.94, 's', '23', 2],
+    ['GAIS', 'Göteborg', 57.71, 11.97, 's', '3', 3], ['Halmstads BK', 'Halmstad', 56.67, 12.86, 's', '23', 2],
+    ['IK Sirius', 'Uppsala', 59.86, 17.64, 's', '23', 3], ['Degerfors IF', 'Degerfors', 59.24, 14.43, 's', '3', 3],
+    ['FC Barcelona', 'Barcelona', 41.38, 2.12, 'e', '0123', 1], ['Real Madrid', 'Madrid', 40.45, -3.69, 'e', '0123', 1],
+    ['Atlético Madrid', 'Madrid', 40.44, -3.60, 'e', '123', 2], ['Sevilla FC', 'Sevilla', 37.38, -5.97, 'e', '23', 2],
+    ['Valencia CF', 'Valencia', 39.47, -0.36, 'e', '23', 2], ['Athletic Bilbao', 'Bilbao', 43.26, -2.95, 'e', '23', 3],
+    ['Real Sociedad', 'San Sebastián', 43.30, -1.97, 'e', '3', 3], ['Juventus', 'Turin', 45.11, 7.64, 'e', '123', 2],
+    ['AC Milan', 'Milano', 45.48, 9.12, 'e', '123', 2], ['Inter', 'Milano', 45.48, 9.12, 'e', '123', 2],
+    ['AS Roma', 'Rom', 41.93, 12.45, 'e', '123', 2], ['SSC Napoli', 'Neapel', 40.83, 14.19, 'e', '23', 2],
+    ['Bayern München', 'München', 48.22, 11.62, 'e', '0123', 1], ['Borussia Dortmund', 'Dortmund', 51.49, 7.45, 'e', '123', 2],
+    ['Bayer Leverkusen', 'Leverkusen', 51.04, 7.00, 'e', '23', 3], ['Schalke 04', 'Gelsenkirchen', 51.55, 7.07, 'e', '3', 3],
+    ['Hamburger SV', 'Hamburg', 53.59, 9.90, 'e', '23', 2], ['Union Berlin', 'Berlin', 52.46, 13.57, 'e', '23', 2],
+    ['Paris Saint-Germain', 'Paris', 48.84, 2.25, 'e', '0123', 1], ['Olympique de Marseille', 'Marseille', 43.27, 5.40, 'e', '123', 2],
+    ['Olympique Lyonnais', 'Lyon', 45.77, 4.98, 'e', '23', 2], ['AS Monaco', 'Monaco', 43.73, 7.42, 'e', '123', 2],
+    ['Ajax', 'Amsterdam', 52.31, 4.94, 'e', '123', 2], ['Feyenoord', 'Rotterdam', 51.89, 4.52, 'e', '23', 3],
+    ['PSV', 'Eindhoven', 51.44, 5.47, 'e', '23', 3], ['Anderlecht', 'Bryssel', 50.83, 4.30, 'e', '3', 3],
+    ['Manchester United', 'Manchester', 53.46, -2.29, 'e', '0123', 1], ['Manchester City', 'Manchester', 53.48, -2.20, 'e', '123', 1],
+    ['Liverpool FC', 'Liverpool', 53.43, -2.96, 'e', '0123', 1], ['Arsenal', 'London', 51.55, -0.11, 'e', '123', 1],
+    ['Chelsea', 'London', 51.48, -0.19, 'e', '123', 1], ['Tottenham Hotspur', 'London', 51.60, -0.07, 'e', '123', 2],
+    ['Newcastle United', 'Newcastle', 54.98, -1.62, 'e', '23', 2], ['Leicester City', 'Leicester', 52.62, -1.14, 'e', '23', 3],
+    ['Celtic', 'Glasgow', 55.85, -4.21, 'e', '23', 2], ['Rangers', 'Glasgow', 55.85, -4.31, 'e', '23', 2],
+    ['Benfica', 'Lissabon', 38.75, -9.18, 'e', '23', 2], ['FC Porto', 'Porto', 41.16, -8.58, 'e', '23', 2],
+    ['Galatasaray', 'Istanbul', 41.10, 28.99, 'e', '23', 2], ['Olympiakos', 'Pireus', 37.95, 23.66, 'e', '3', 3],
+    ['Röda Stjärnan (Crvena zvezda)', 'Belgrad', 44.78, 20.46, 'e', '3', 3], ['Zenit', 'S:t Petersburg', 59.97, 30.22, 'e', '3', 3],
+    ['Rosenborg', 'Trondheim', 63.41, 10.40, 'e', '23', 3], ['Bodø/Glimt', 'Bodø', 67.28, 14.38, 'e', '23', 3],
+    ['FC Köpenhamn', 'Köpenhamn', 55.70, 12.57, 'e', '23', 2], ['FC Prishtina', 'Prishtina', 42.66, 21.17, 'e', '23', 2],
+    ['KF Drita', 'Gjilan', 42.46, 21.47, 'e', '3', 3], ['KF Ballkani', 'Suhareka', 42.36, 20.83, 'e', '3', 3],
+    ['KF Tirana', 'Tirana', 41.33, 19.82, 'e', '23', 3], ['Dinamo Zagreb', 'Zagreb', 45.82, 16.02, 'e', '3', 3],
+    ['Boca Juniors', 'Buenos Aires', -34.64, -58.36, 'w', '23', 2], ['River Plate', 'Buenos Aires', -34.55, -58.45, 'w', '23', 3],
+    ['Santos FC', 'Santos i Brasilien', -23.95, -46.34, 'w', '3', 3], ['Flamengo', 'Rio de Janeiro', -22.91, -43.23, 'w', '23', 3],
+    ['LA Galaxy', 'Los Angeles', 33.86, -118.26, 'w', '23', 3], ['Inter Miami', 'Miami', 25.76, -80.19, 'w', '123', 2],
+    ['Al-Nassr', 'Riyadh i Saudiarabien', 24.71, 46.68, 'w', '23', 2], ['Al-Hilal', 'Riyadh i Saudiarabien', 24.71, 46.68, 'w', '3', 3],
+  ].forEach(([n, p, la, lo, m, a, d]) => add('klubb', `Var hör fotbollsklubben ${n} hemma?`, p, la, lo, m, a, d));
+
+  // ───────── Var ligger sevärdheten? ─────────
+  [
+    ['Eiffeltornet', 'Paris', 48.858, 2.294, 'e', '0123', 1], ['Big Ben', 'London', 51.50, -0.12, 'e', '0123', 1],
+    ['Colosseum', 'Rom', 41.89, 12.49, 'e', '0123', 1], ['lutande tornet i Pisa', 'Pisa', 43.72, 10.40, 'e', '123', 2],
+    ['Sagrada Família', 'Barcelona', 41.40, 2.17, 'e', '123', 2], ['Akropolis', 'Aten', 37.97, 23.73, 'e', '123', 2],
+    ['slottet Neuschwanstein', 'Bayern i Tyskland', 47.56, 10.75, 'e', '23', 3], ['Stonehenge', 'Wiltshire i England', 51.18, -1.83, 'e', '23', 3],
+    ['Disneyland Paris', 'Marne-la-Vallée utanför Paris', 48.87, 2.78, 'e', '0123', 1], ['Legoland', 'Billund i Danmark', 55.74, 9.13, 'e', '0123', 1],
+    ['Skanderbegs borg', 'Kruja i Albanien', 41.51, 19.79, 'e', '123', 2], ['monumentet NEWBORN', 'Prishtina', 42.66, 21.16, 'e', '123', 2],
+    ['Röda torget och Kreml', 'Moskva', 55.75, 37.62, 'e', '23', 2], ['Brandenburger Tor', 'Berlin', 52.52, 13.38, 'e', '23', 2],
+    ['Atomium', 'Bryssel', 50.89, 4.34, 'e', '3', 3], ['Manneken Pis', 'Bryssel', 50.845, 4.35, 'e', '23', 3],
+    ['Vasamuseet', 'Stockholm', 59.33, 18.09, 's', '0123', 1], ['Turning Torso', 'Malmö', 55.61, 12.98, 's', '123', 2],
+    ['Icehotel', 'Jukkasjärvi nära Kiruna', 67.85, 20.59, 's', '123', 2], ['Liseberg', 'Göteborg', 57.70, 11.99, 's', '0123', 1],
+    ['Gröna Lund', 'Stockholm', 59.32, 18.10, 's', '0123', 1], ['Astrid Lindgrens Värld', 'Vimmerby', 57.67, 15.84, 's', '0123', 1],
+    ['Ales stenar', 'Kåseberga i Skåne', 55.38, 14.06, 's', '23', 3], ['Kolmårdens djurpark', 'Kolmården', 58.66, 16.40, 's', '0123', 1],
+    ['Frihetsgudinnan', 'New York', 40.69, -74.04, 'w', '0123', 1], ['Golden Gate-bron', 'San Francisco', 37.82, -122.48, 'w', '123', 2],
+    ['Grand Canyon', 'Arizona i USA', 36.10, -112.11, 'w', '123', 2], ['Niagarafallen', 'gränsen USA–Kanada', 43.08, -79.07, 'w', '123', 2],
+    ['Kristusstatyn', 'Rio de Janeiro', -22.95, -43.21, 'w', '123', 2], ['Machu Picchu', 'Peru', -13.16, -72.55, 'w', '23', 2],
+    ['Chichén Itzá', 'Yucatán i Mexiko', 20.68, -88.57, 'w', '3', 3], ['pyramiderna i Giza', 'Kairo i Egypten', 29.98, 31.13, 'w', '0123', 1],
+    ['Petra', 'Jordanien', 30.33, 35.44, 'w', '3', 3], ['Burj Khalifa', 'Dubai', 25.20, 55.27, 'w', '123', 2],
+    ['Taj Mahal', 'Agra i Indien', 27.17, 78.04, 'w', '123', 2], ['Kinesiska muren vid Badaling', 'nära Peking', 40.36, 116.02, 'w', '123', 2],
+    ['berget Fuji', 'Japan', 35.36, 138.73, 'w', '23', 2], ['Operahuset i Sydney', 'Sydney', -33.86, 151.21, 'w', '123', 2],
+    ['Uluru (Ayers Rock)', 'mitten av Australien', -25.34, 131.04, 'w', '23', 3], ['Mount Everest', 'Himalaya (Nepal–Kina)', 27.99, 86.93, 'w', '123', 2],
+    ['Kilimanjaro', 'Tanzania', -3.07, 37.36, 'w', '23', 3], ['Victoriafallen', 'Zambia–Zimbabwe', -17.92, 25.86, 'w', '3', 3],
+  ].forEach(([n, p, la, lo, m, a, d]) => add('plats', `Var finns ${n}?`, p, la, lo, m, a, d));
+})();

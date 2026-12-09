@@ -41,6 +41,12 @@ Tryck **Spela själv** på startsidan. Välj quiz på samma sätt som ovan – f
 ## 🧩 Tema-quiz
 Under *Färdiga quiz* finns tio ämnen med 50 frågor var: 🇽🇰 Kosovo & Albanien, ⚽ Fotboll, 🚀 Rymden, 🐾 Djurens värld, 🫀 Kroppen, 🍝 Mat från hela världen, 🎬 Film & tecknat, 🎮 Datorspel, 🏛️ Historia och 💡 Uppfinningar & teknik. Frågorna ligger i `bank-teman.js` och dyker även upp i vanliga quiz i sina kategorier.
 
+## 📌 Var ligger det? (närmast vinner)
+Under *Färdiga quiz* finns **📌 Var ligger det?** och kategorin finns även när man skapar eget quiz. Frågorna är av typen
+"Var föddes Zlatan?", "Var kommer Volvo ifrån?", "Var hör Juventus hemma?" och "Var finns Taj Mahal?" (185 frågor, `bank-var.js`).
+Alla sätter ut en nål i mobilen – **den som är närmast vinner**: 1:a 1 000 p, 2:a 700 p, 3:a 500 p, 4:a 400 p, sedan 300 p.
+Storskärmen visar allas nålar och placeringen med avstånd. Spelar man själv (eller utmanar en kompis) ges poäng efter hur nära man kom.
+
 ## 🔍 Zooma på kartan
 Vid kartfrågorna kan du zooma med **+ / −** i hörnet, nypa med två fingrar eller (på dator) dubbelklicka eller använda Ctrl + hjulet. **⟲** visar hela kartan igen. Nålen sätts med ett vanligt tryck, även när du har zoomat in.
 
