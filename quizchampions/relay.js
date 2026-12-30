@@ -67,17 +67,6 @@
     pub(topic, payload, retain) { if (!this.open) return false; try { this.ws.send(mqPkt(0x30 | (retain ? 1 : 0), [mqStr(topic), te.encode(payload)])); return true; } catch (e) { return false; } }
     end() { if (this.dead) return; try { this.ws.send(new Uint8Array([0xE0, 0])); } catch (e) { } this.dead = true; this.open = false; clearInterval(this.ping); setTimeout(() => { try { this.ws.close(); } catch (e) { } }, 100); }
   }
-  // Anslut till första förmedlaren som svarar (från start), med tidsgräns per förmedlare
-  function connectAny(start, will, cb, tried = 0) {
-    if (tried >= BROKERS.length) { cb(null, -1); return; }
-    const bi = (start + tried) % BROKERS.length, m = new Mqtt(BROKERS[bi], will(bi));
-    let done = false;
-    const fail = () => { if (done) return; done = true; m.onclose = null; m.end(); connectAny(start, will, cb, tried + 1); };
-    const to = setTimeout(fail, 6000);
-    m.onclose = () => { clearTimeout(to); fail(); };
-    m.onopen = () => { if (done) return; done = true; clearTimeout(to); m.onclose = null; cb(m, bi); };
-  }
-
   class Emitter {
     constructor() { this._h = {}; this.open = false; }
     on(e, f) { (this._h[e] = this._h[e] || []).push(f); return this; }
@@ -85,76 +74,130 @@
   }
 
   /* ═════ Värd ═════ */
+  // Värden lyssnar hos ALLA förmedlare samtidigt och mobilerna sprids ut mellan dem. Öppna förmedlare begränsar
+  // hur många anslutningar som får komma från samma IP-adress (alla mobiler på samma wifi), så med 12 spelare
+  // på en enda förmedlare kunde de sista stängas ute. Nu hamnar bara några få på varje.
   class HostConn extends Emitter {
-    constructor(owner, id) { super(); this.owner = owner; this.rid = id; this.relay = true; this.open = true; }
-    send(obj) { if (this.open) this.owner.m && this.owner.m.pub(T(this.owner.pin, 'c/' + this.rid), JSON.stringify(obj)); }
-    close() { if (!this.open) return; this.owner.m && this.owner.m.pub(T(this.owner.pin, 'c/' + this.rid), '\u0001close'); this._gone(); }
-    _gone() { if (!this.open) return; this.open = false; this.owner.conns.delete(this.rid); this._emit('close'); }
+    constructor(owner, id, bi) { super(); this.owner = owner; this.rid = id; this.bi = bi; this.relay = true; this.open = true; }
+    _pub(payload) { const m = this.owner.links.get(this.bi); return !!(m && m.open && m.pub(T(this.owner.pin, 'c/' + this.rid), payload)); }
+    send(obj) { if (this.open) this._pub(JSON.stringify(obj)); }
+    close() { if (!this.open) return; this._pub('\u0001close'); this._gone(); }
+    _gone() { if (!this.open) return; this.open = false; if (this.owner.conns.get(this.rid) === this) this.owner.conns.delete(this.rid); this._emit('close'); }
   }
   class RelayHost {
-    // opts: onConn(conn), onReady(brokerIndex), onFail(), onTaken()
+    // opts: onConn(conn), onReady(brokerIndex), onFail(), onTaken(), onLinks(list)
     constructor(pin, opts) {
-      this.pin = pin; this.opts = opts; this.conns = new Map(); this.ready = false; this.dead = false; this.bi = 0; this.m = null;
-      this.hid = 'h' + rid(); this._connect(0, true);
+      this.pin = pin; this.opts = opts; this.conns = new Map(); this.links = new Map(); this.ready = false; this.dead = false; this.bi = 0;
+      this.hid = 'h' + rid(); this.settled = 0; this.banned = new Set();
+      for (let i = 0; i < BROKERS.length; i++) this._link(i, true, 0);
+      // ingen förmedlare alls inom 9 s → misslyckat
+      this.failT = setTimeout(() => { if (!this.ready && !this.dead) { this.failed = true; this.opts.onFail && this.opts.onFail(); } }, 9000);
     }
-    _connect(start, first) {
-      connectAny(start, () => ({ topic: T(this.pin, 'info'), payload: '', retain: true }), (m, bi) => {
-        if (this.dead) { m && m.end(); return; }
-        if (!m) { if (first) this.opts.onFail && this.opts.onFail(); else setTimeout(() => this._connect(this.bi, false), 3000); return; }
-        this.m = m; this.bi = bi;
-        let checked = !first;
+    get m() { return this.links.get(this.bi) || [...this.links.values()][0] || null; }
+    readyList() { return [...this.links.keys()].sort((a, b) => a - b); }
+    _settle() {
+      // första förmedlaren klar: vänta en liten stund på de andra så att QR-koden kan peka ut alla
+      if (this.ready || this.dead || !this.links.size) return;
+      const go = () => { if (this.ready || this.dead || !this.links.size) return; clearTimeout(this.failT); this.ready = true; this.bi = this.readyList()[0]; this.opts.onReady && this.opts.onReady(this.bi); };
+      if (this.settled >= BROKERS.length) go(); else if (!this.waitT) this.waitT = setTimeout(go, 1500);
+    }
+    _link(bi, first, fails) {
+      if (this.dead || this.banned.has(bi)) return;
+      const m = new Mqtt(BROKERS[bi], { topic: T(this.pin, 'info'), payload: '', retain: true });
+      let up = false;
+      const to = setTimeout(() => { if (!up) { m.onclose = null; m.end(); lost(); } }, 6000);
+      const lost = () => {
+        clearTimeout(to);
+        if (this.links.get(bi) === m) this.links.delete(bi);
+        if (first && !up) { this.settled++; this._settle(); }
+        if (this.dead) return;
+        this.opts.onLinks && this.opts.onLinks(this.readyList());
+        // försök igen med längre och längre paus (3 s … 30 s)
+        setTimeout(() => this._link(bi, false, fails + 1), Math.min(30000, 3000 * Math.pow(1.6, fails)) + Math.random() * 1000);
+      };
+      m.onclose = lost;
+      m.onopen = () => {
+        if (this.dead) { m.end(); return; }
+        clearTimeout(to);
+        let checked = false;
         m.onmsg = (topic, msg, retained) => {
           if (topic === T(this.pin, 'info')) {
-            if (!checked && retained && msg && !msg.includes('"' + this.hid + '"')) { checked = true; this.taken = true; this.destroy(true); this.opts.onTaken && this.opts.onTaken(); }
+            if (!checked && retained && msg && !msg.includes('"' + this.hid + '"')) {
+              checked = true; m.onclose = null; m.end(); this.banned.add(bi);
+              if (!this.ready) { this.taken = true; this.destroy(true); this.opts.onTaken && this.opts.onTaken(); }
+            }
             return;
           }
           if (topic !== T(this.pin, 'h')) return;
           const bar = msg.indexOf('|'); if (bar < 1) return;
           const id = msg.slice(0, bar), body = msg.slice(bar + 1);
           let c = this.conns.get(id);
-          if (body === '\u0001leave') { if (c) c._gone(); return; }
-          if (!c) { c = new HostConn(this, id); this.conns.set(id, c); this.opts.onConn && this.opts.onConn(c); }
+          // "leave" (mobilens testamente) räknas bara från den förmedlare mobilen faktiskt använder
+          if (body === '\u0001leave') { if (c && c.bi === bi) c._gone(); return; }
+          if (!c) { c = new HostConn(this, id, bi); this.conns.set(id, c); this.opts.onConn && this.opts.onConn(c); }
+          c.bi = bi;
           if (body === '\u0001join') { m.pub(T(this.pin, 'c/' + id), '\u0001ok'); return; }
           let data; try { data = JSON.parse(body); } catch (e) { return; }
           c._emit('data', data);
         };
-        m.onclose = () => { this.m = null; if (!this.dead) setTimeout(() => this._connect(this.bi, false), 1500); };
         m.sub(T(this.pin, 'info'), T(this.pin, 'h'));
         setTimeout(() => {
-          if (this.dead || this.m !== m) return;
-          checked = true;
+          if (this.dead || m.dead || checked) return;
+          checked = true; up = true; fails = 0;
           m.pub(T(this.pin, 'info'), JSON.stringify({ app: 'quizchampions', host: this.hid, t: Date.now() }), true);
-          if (!this.ready) { this.ready = true; this.opts.onReady && this.opts.onReady(bi); }
-        }, first ? 900 : 100);
-      });
+          this.links.set(bi, m);
+          m.onclose = () => { up = false; lost(); };
+          if (first) { this.settled++; this._settle(); }
+          this.opts.onLinks && this.opts.onLinks(this.readyList());
+        }, first ? 900 : 300);
+      };
     }
     destroy(quiet) {
-      if (this.dead) return; this.dead = true;
-      const m = this.m; this.m = null;
-      if (m && m.open) {
+      if (this.dead) return; this.dead = true; clearTimeout(this.failT); clearTimeout(this.waitT);
+      const links = [...this.links.values()]; this.links.clear();
+      for (const m of links) {
+        if (!m.open) continue;
         if (!quiet) for (const c of this.conns.values()) m.pub(T(this.pin, 'c/' + c.rid), '\u0001close');
         if (!this.taken) m.pub(T(this.pin, 'info'), '', true);
       }
       for (const c of [...this.conns.values()]) { c.open = false; }
       this.conns.clear();
-      setTimeout(() => { try { m && m.end(); } catch (e) { } }, 200);
+      setTimeout(() => { for (const m of links) try { m.onclose = null; m.end(); } catch (e) { } }, 200);
     }
   }
 
   /* ═════ Mobil ═════ */
+  // hint: förmedlarna värden har (från QR-koden, t.ex. "0.1.3"). Varje mobil börjar på "sin" förmedlare
+  // (utifrån sitt slumpade id) så att mobilerna sprids ut; svarar inte värden där provas nästa.
+  const hashOf = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  function brokerOrder(hint, id) {
+    const all = BROKERS.map((_, i) => i);
+    const pref = String(hint == null ? '' : hint).split(/[.,\s]+/).map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < BROKERS.length);
+    const uniq = [...new Set(pref.length ? pref : all)];
+    const k = hashOf(id) % uniq.length, first = uniq.slice(k).concat(uniq.slice(0, k));
+    return first.concat(all.filter(i => !first.includes(i)));
+  }
   class RelayClient extends Emitter {
-    constructor(pin, hint) {
+    constructor(pin, hint, avoid) {
       super(); this.pin = pin; this.rid = 'm' + rid(); this.relay = true; this.dead = false;
-      this._try(Math.max(0, +hint || 0), 0);
+      let order = brokerOrder(hint, this.rid);
+      // tappade vi kontakten via en förmedlare: lägg den sist så att nästa försök tar en annan
+      if (avoid != null && order.length > 1) order = order.filter(i => i !== avoid).concat(order.includes(avoid) ? [avoid] : []);
+      this.order = order; this._try(0);
     }
-    _try(start, n) {
+    _try(n) {
       if (this.dead) return;
-      if (n >= BROKERS.length) { this._fail('peer-unavailable'); return; }
-      connectAny(start, () => ({ topic: T(this.pin, 'h'), payload: this.rid + '|\u0001leave' }), (m, bi) => {
-        if (this.dead) { m && m.end(); return; }
-        if (!m) { this._fail('network'); return; }
-        this.m = m; this.bi = bi;
-        let seen = false;
+      if (n >= this.order.length) { this._fail(this.netOk ? 'peer-unavailable' : 'network'); return; }
+      const bi = this.order[n];
+      const m = new Mqtt(BROKERS[bi], { topic: T(this.pin, 'h'), payload: this.rid + '|\u0001leave' });
+      this.m = m;
+      let seen = false, up = false;
+      const next = () => { if (this.dead || this.m !== m) return; m.onclose = null; m.end(); this.m = null; this._try(n + 1); };
+      const to = setTimeout(() => { if (!up) next(); }, 6000);
+      m.onclose = () => { clearTimeout(to); if (this.open) this._lost(); else next(); };
+      m.onopen = () => {
+        if (this.dead) { m.end(); return; }
+        clearTimeout(to); up = true; this.netOk = true;
         m.onmsg = (topic, msg) => {
           if (topic === T(this.pin, 'info')) {
             if (!msg) { if (this.open) this._lost(); return; }
@@ -167,11 +210,11 @@
           let data; try { data = JSON.parse(msg); } catch (e) { return; }
           this._emit('data', data);
         };
-        m.onclose = () => { if (this.open) this._lost(); else if (!this.dead && this.m === m) { this.m = null; this._try((bi + 1) % BROKERS.length, n + 1); } };
         m.sub(T(this.pin, 'info'), T(this.pin, 'c/' + this.rid));
-        // inget rum med den PIN-koden hos den här förmedlaren → prova nästa
-        setTimeout(() => { if (!seen && !this.dead && this.m === m) { m.onclose = null; m.end(); this.m = null; this._try((bi + 1) % BROKERS.length, n + 1); } }, 3500);
-      });
+        // inget rum med den PIN-koden hos den här förmedlaren (eller inget svar på join) → prova nästa
+        setTimeout(() => { if (!seen) next(); }, 3000);
+        setTimeout(() => { if (seen && !this.open) next(); }, 7000);
+      };
     }
     _fail(type) { if (this.dead) return; this.dead = true; this._emit('error', { type }); }
     _lost() { if (this.dead) return; this.dead = true; this.open = false; try { this.m && this.m.end(); } catch (e) { } this._emit('close'); }

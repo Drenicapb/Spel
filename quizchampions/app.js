@@ -379,7 +379,7 @@ const FORCE_RELAY = params.get('via') === 'relay' || !window.Peer;
 function joinUrl(pin, extra = {}) {
   const p = new URLSearchParams();
   for (const k of ['peerhost', 'peerport', 'peerpath', 'peersecure', 'ice', 'via']) if (params.get(k) != null) p.set(k, params.get(k));
-  p.set('pin', pin); if (Host.relayBi) p.set('b', Host.relayBi); for (const k in extra) p.set(k, extra[k]);
+  p.set('pin', pin); if (Host.relayList && Host.relayList.length) p.set('b', Host.relayList.join('.')); for (const k in extra) p.set(k, extra[k]);
   return location.origin + location.pathname + '?' + p.toString();
 }
 const shortUrl = () => (location.host + location.pathname).replace(/index\.html$/, '').replace(/\/$/, '');
@@ -847,11 +847,11 @@ const Host = {
     // Lobbyn öppnas så fort en av dem är redo; mobilerna provar WebRTC först och tar reläet om direktkopplingen inte går.
     const tryOpen = (attempt = 0) => {
       const gen = this.gen = (this.gen || 0) + 1;
-      this.pin = String(100000 + Math.floor(Math.random() * 900000)); this.relayBi = 0;
+      this.pin = String(100000 + Math.floor(Math.random() * 900000)); this.relayBi = 0; this.relayList = [];
       const st = this.net = { peer: FORCE_RELAY ? 'off' : 'wait', relay: 'wait' };
       const ready = () => {
         if (this.gen !== gen) return;
-        if (this.phase === 'idle') { this.toLobby(false); this.startHeartbeat(); } else updateNetStatus();
+        if (this.phase === 'idle') { this.toLobby(false); this.startHeartbeat(); } else { updateNetStatus(); refreshJoinQr(); }
       };
       const failed = () => {
         if (this.gen !== gen) return;
@@ -874,7 +874,8 @@ const Host = {
       }
       this.relay = new QCRelay.RelayHost(this.pin, {
         onConn: c => this.onConn(c),
-        onReady: bi => { this.relayBi = bi; st.relay = 'ok'; ready(); },
+        onReady: bi => { this.relayBi = bi; this.relayList = this.relay ? this.relay.readyList() : [bi]; st.relay = 'ok'; ready(); },
+        onLinks: list => { if (this.relay && this.relay.ready && list.length) this.relayList = list; },
         onFail: () => { st.relay = 'fail'; failed(); },
         onTaken: () => { if (this.phase === 'idle' || (this.phase === 'lobby' && !this.players.size)) { this.phase = 'idle'; retry(); } },
       });
@@ -971,6 +972,8 @@ const Host = {
   meMsg(p) { const t = this.settings.teams && p.team != null ? TEAMS[p.team] : null; return { team: t ? { e: t.e, n: t.n, i: p.team } : null, level: p.level }; },
   lobbyMsg(p) { return { t: 'lobby', count: this.onlineCount(), title: this.quiz.title, ...this.meMsg(p) }; },
   broadcastLobby() { for (const p of this.players.values()) send(p.conn, this.lobbyMsg(p)); },
+  // när många ansluter samtidigt: skicka ett samlat lobbybesked i stället för ett per ny spelare till alla
+  lobbySoon() { if (this.lobbyT) return; this.lobbyT = setTimeout(() => { this.lobbyT = null; if (this.phase === 'lobby') this.broadcastLobby(); }, 400); },
   syncPlayer(p) {
     const q = this.quiz.questions[this.qi];
     switch (this.phase) {
@@ -984,7 +987,7 @@ const Host = {
   onlineCount() { return [...this.players.values()].filter(p => p.online).length; },
   broadcast(msg) { for (const p of this.players.values()) send(p.conn, msg); },
   refreshPlayers() {
-    if (this.phase === 'lobby') { updateLobbyPlayers(); this.broadcastLobby(); }
+    if (this.phase === 'lobby') { updateLobbyPlayers(); this.lobbySoon(); }
     else if (this.phase === 'question') updateAnswerCount();
   },
   kick(cid) {
@@ -1422,6 +1425,8 @@ function netStatusHtml() {
   if (n.peer === 'ok') return n.relay === 'fail' ? '📶 Direktanslutning – reservvägen över internet svarar inte just nu' : '⏳ Startar reservvägen över internet…';
   return '';
 }
+// QR-koden ritas om när reläet blir klart (då kommer listan med förmedlare med i adressen)
+function refreshJoinQr() { const el = $('.join-card .qr'); if (el && Host.phase === 'lobby') el.innerHTML = qrSvg(joinUrl(Host.pin)); }
 function updateNetStatus() { const el = $('#netStatus'); if (el) el.innerHTML = netStatusHtml(); }
 function updateLobbyPlayers() {
   const list = $('#pList'); if (!list) return;
@@ -2049,9 +2054,9 @@ const Player = {
     if (this.state === 'left' || this.state === 'kicked') return;
     try { this.conn && this.conn.close(); } catch {}
     const relay = this.via === 'relay';
-    const c = relay ? new QCRelay.RelayClient(this.pin, params.get('b')) : this.peer.connect(hostPeerId(this.pin), { reliable: true, serialization: 'json' });
+    const c = relay ? new QCRelay.RelayClient(this.pin, params.get('b'), this.lastBroker) : this.peer.connect(hostPeerId(this.pin), { reliable: true, serialization: 'json' });
     this.conn = c; let opened = false;
-    c.on('open', () => { if (this.conn !== c) return; opened = true; this.retries = 0; this.lastPing = Date.now(); send(c, { t: 'hello', cid: this.cid, name: this.name, avatar: this.avatar, role: this.role }); });
+    c.on('open', () => { if (this.conn !== c) return; opened = true; this.retries = 0; this.fails = 0; if (relay) this.lastBroker = null; this.lastPing = Date.now(); send(c, { t: 'hello', cid: this.cid, name: this.name, avatar: this.avatar, role: this.role }); });
     c.on('data', m => { if (this.conn === c) this.onMsg(m); });
     c.on('close', () => { if (this.conn === c) this.lost(); });
     c.on('error', e => {
@@ -2063,7 +2068,7 @@ const Player = {
       else this.lost();
     });
     // WebRTC kom inte fram inom 6 s (brandvägg eller mobilnät) → internetreläet
-    setTimeout(() => { if (!opened && this.conn === c && this.state !== 'idle') { if (!relay && this.state === 'connecting') this.useRelay(); else this.lost(); } }, relay ? 20000 : 6000);
+    setTimeout(() => { if (!opened && this.conn === c && this.state !== 'idle') { if (!relay && this.state === 'connecting') this.useRelay(); else this.lost(); } }, relay ? 30000 : 8000);
   },
   lost() {
     if (['left', 'kicked', 'idle'].includes(this.state)) return;
@@ -2071,6 +2076,9 @@ const Player = {
     this.state = wasJoined ? 'reconnecting' : this.state;
     document.body.classList.add('reconnecting');
     clearTimeout(this.retryT);
+    if (this.conn && this.conn.relay && this.conn.broker != null) this.lastBroker = this.conn.broker;
+    // slumpad och växande paus: tappar många mobiler kontakten samtidigt ska de inte rusa in i exakt samma ögonblick
+    const f = this.fails = (this.fails || 0) + 1, wait = Math.min(8000, 1000 * Math.pow(1.5, f - 1)) + Math.random() * 1500;
     this.retryT = setTimeout(() => {
       if (['left', 'kicked', 'idle'].includes(this.state)) return;
       if (this.via === 'relay') { this.dial(); return; }
@@ -2078,7 +2086,7 @@ const Player = {
       else if (this.peer.disconnected) { try { this.peer.reconnect(); } catch { this.peer.destroy(); this.peer = null; this.ensurePeer(); } }
       else if (++this.retries > 2) this.useRelay();
       else this.dial();
-    }, 1500);
+    }, wait);
   },
   leave() {
     this.state = 'left'; clearInterval(this.wdT); clearTimeout(this.retryT); sess.del('session');

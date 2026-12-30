@@ -105,6 +105,7 @@ Låtarna: 281 handplockade låtar (`songs.js`) plus cirka 21 400 låtar från et
 
 ## Bra att veta
 - **Mobilerna behöver inte vara på samma nät som storskärmen.** Spelet provar först en direktkoppling (WebRTC via PeerJS gratisserver). Går inte den – vilket händer på vissa mobilnät och jobb- eller skolnät – byter mobilen själv till reservvägen: en öppen MQTT-förmedlare över vanlig krypterad webbtrafik (`relay.js`), som kommer igenom alla nät. Storskärmen lyssnar på båda vägarna samtidigt, och lobbyn visar "🌍 Mobilerna kan vara på vilket nät som helst" när reservvägen är igång. Lägg till `?via=relay` i adressen för att tvinga reservvägen (för felsökning).
+- **Många spelare (testat med 12).** De öppna förmedlarna begränsar hur många anslutningar som får komma från samma IP-adress – och alla mobiler på samma wifi har samma adress. Därför lyssnar storskärmen hos alla förmedlare samtidigt, QR-koden talar om vilka (`&b=1.2.3`), och varje mobil börjar på "sin" förmedlare så att de sprids ut. Tappar en förmedlare kontakten byter mobilerna till en annan. Återanslutningar väntar en slumpad, växande stund så att alla inte rusar in samtidigt, och lobbybeskeden samlas ihop när många ansluter på en gång.
 - Stäng inte fliken på storskärmen under spelets gång. Om en mobil tappar anslutningen eller laddar om sidan kommer den tillbaka automatiskt med sina poäng.
 - Spelaren som skapar quizet behöver inget konto någonstans.
 
